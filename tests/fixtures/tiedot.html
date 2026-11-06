@@ -1,0 +1,1751 @@
+
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><title>
+	Lääkehakupalvelu
+</title><meta http-equiv="X-UA-Compatible" content="IE=edge" /><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no" /><link href="/css/style.css" rel="stylesheet" type="text/css" /><link href="/css/css/all.css" rel="stylesheet" type="text/css" />
+    <script src="js/iframeResizer.contentWindow.min.js" language="javascript" type="text/javascript"></script>
+    <script type="text/javascript">
+        var DVnr;
+        var Vk;
+        var Ka
+        var Va;
+
+        function haeSijainti(id, verkkokauppa, kaikki, varastossa) {
+            DVnr = id;
+            Vk = verkkokauppa;
+            Ka = kaikki;
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(ohjaaSijainnilla, eiSijaintia);
+            } else {
+                eiSijaintia();
+            }
+            return false;
+        }
+
+        function eiSijaintia(err) {
+            ohjaaIlmanSijaintia(DVnr, Vk, Ka, Va)
+        }
+        
+        function ohjaaSijainnilla(position) {
+            window.location = '/EtsiApteekkiSaatavuus.aspx?DVnr=' + DVnr + '&lat=' + position.coords.latitude + '&lng=' + position.coords.longitude + '&Vk=' + Vk + '&Ka=' + Ka + '#top';
+        }
+
+        function ohjaaIlmanSijaintia(DVnr, Vk, Ka, Va) {
+            window.location = '/EtsiApteekkiSaatavuus.aspx?DVnr=' + DVnr + '&Vk=' + Vk + '&Ka=' + Ka + '#top';
+            return false;
+        }
+
+        function haitari(target) {
+            element = document.getElementById(target);
+
+            if (element.classList.contains('open')) {
+                element.classList.remove("open");
+            }
+            else {
+                element.classList.add("open");
+            }
+        }
+
+        function showLoader() {
+            document.getElementById("loader").style.display = "block";
+        }
+    </script>
+</head>
+<body style="background-color: #e8e7e5;">
+    <a name="top"></a>
+    <form method="post" action="./LaakkeenTiedot.aspx?DVnr=117648&amp;ehto=burana" id="ctl01" class="valmiste">
+<div class="aspNetHidden">
+<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+<input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="" />
+<input type="hidden" name="__LASTFOCUS" id="__LASTFOCUS" value="" />
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="X" />
+</div>
+
+<script type="text/javascript">
+//<![CDATA[
+var theForm = document.forms['ctl01'];
+if (!theForm) {
+    theForm = document.ctl01;
+}
+function __doPostBack(eventTarget, eventArgument) {
+    if (!theForm.onsubmit || (theForm.onsubmit() != false)) {
+        theForm.__EVENTTARGET.value = eventTarget;
+        theForm.__EVENTARGUMENT.value = eventArgument;
+        theForm.submit();
+    }
+}
+//]]>
+</script>
+
+
+<script src="/WebResource.axd?d=pynGkmcFUV13He1Qd6_TZCwBY1edCtHgq68M1u05kHYTtPqEa0vS2MDbmM_rrbXk17nhspCZjMCrmL7zVJveqw2&amp;t=639190941332169432" type="text/javascript"></script>
+
+
+<script type="text/javascript">
+//<![CDATA[
+var __cultureInfo = {"name":"fi-FI","numberFormat":{"CurrencyDecimalDigits":2,"CurrencyDecimalSeparator":",","IsReadOnly":true,"CurrencyGroupSizes":[3],"NumberGroupSizes":[3],"PercentGroupSizes":[3],"CurrencyGroupSeparator":" ","CurrencySymbol":"€","NaNSymbol":"epäluku","CurrencyNegativePattern":8,"NumberNegativePattern":1,"PercentPositivePattern":0,"PercentNegativePattern":0,"NegativeInfinitySymbol":"-∞","NegativeSign":"-","NumberDecimalDigits":2,"NumberDecimalSeparator":",","NumberGroupSeparator":" ","CurrencyPositivePattern":3,"PositiveInfinitySymbol":"∞","PositiveSign":"+","PercentDecimalDigits":2,"PercentDecimalSeparator":",","PercentGroupSeparator":" ","PercentSymbol":"%","PerMilleSymbol":"‰","NativeDigits":["0","1","2","3","4","5","6","7","8","9"],"DigitSubstitution":1},"dateTimeFormat":{"AMDesignator":"ap.","Calendar":{"MinSupportedDateTime":"\/Date(-62135596800000)\/","MaxSupportedDateTime":"\/Date(253402293599999)\/","AlgorithmType":1,"CalendarType":1,"Eras":[1],"TwoDigitYearMax":2029,"IsReadOnly":true},"DateSeparator":".","FirstDayOfWeek":1,"CalendarWeekRule":2,"FullDateTimePattern":"dddd d. MMMM yyyy H.mm.ss","LongDatePattern":"dddd d. MMMM yyyy","LongTimePattern":"H.mm.ss","MonthDayPattern":"d. MMMM","PMDesignator":"ip.","RFC1123Pattern":"ddd, dd MMM yyyy HH\u0027:\u0027mm\u0027:\u0027ss \u0027GMT\u0027","ShortDatePattern":"d.M.yyyy","ShortTimePattern":"H.mm","SortableDateTimePattern":"yyyy\u0027-\u0027MM\u0027-\u0027dd\u0027T\u0027HH\u0027:\u0027mm\u0027:\u0027ss","TimeSeparator":".","UniversalSortableDateTimePattern":"yyyy\u0027-\u0027MM\u0027-\u0027dd HH\u0027:\u0027mm\u0027:\u0027ss\u0027Z\u0027","YearMonthPattern":"MMMM yyyy","AbbreviatedDayNames":["su","ma","ti","ke","to","pe","la"],"ShortestDayNames":["su","ma","ti","ke","to","pe","la"],"DayNames":["sunnuntai","maanantai","tiistai","keskiviikko","torstai","perjantai","lauantai"],"AbbreviatedMonthNames":["tammi","helmi","maalis","huhti","touko","kesä","heinä","elo","syys","loka","marras","joulu",""],"MonthNames":["tammikuu","helmikuu","maaliskuu","huhtikuu","toukokuu","kesäkuu","heinäkuu","elokuu","syyskuu","lokakuu","marraskuu","joulukuu",""],"IsReadOnly":true,"NativeCalendarName":"gregoriaaninen kalenteri","AbbreviatedMonthGenitiveNames":["tammikuuta","helmikuuta","maaliskuuta","huhtikuuta","toukokuuta","kesäkuuta","heinäkuuta","elokuuta","syyskuuta","lokakuuta","marraskuuta","joulukuuta",""],"MonthGenitiveNames":["tammikuuta","helmikuuta","maaliskuuta","huhtikuuta","toukokuuta","kesäkuuta","heinäkuuta","elokuuta","syyskuuta","lokakuuta","marraskuuta","joulukuuta",""]},"eras":[1,"jKr.",null,0]};//]]>
+</script>
+
+<script src="/ScriptResource.axd?d=uHIkleVeDJf4xS50Krz-yJNpmtswkdcaYMy-4kUKkxR2MGjmxqWrkmlXz1eGKZo-LuJJjtakHyR4MSbdviIjeGg-tClMbqfnNfRQKHQkg2HmyWd3cxZTR7PRnMt9FgKMoS-faCqLc-RwMuGQdQ-QJTi_x1V2OBcvTArhdf9xgMk1&amp;t=ffffffffbec1863d" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=Jw6tUGWnA15YEa3ai3FadGssfBkM3RSMonaJbBO1E2JT2G11mz-xRUrSmET1KJTLXoXvnUAQvTMT-Ct0L85ujbnvIFsZbRNv0cWNBayK9IOeRoltkoAHJAd7-CeWZOCXlqZITa67llw6mNhQ6SW493mNIzeDDmIvhGzblWNyzg81&amp;t=ffffffffbec1863d" type="text/javascript"></script>
+<div class="aspNetHidden">
+
+	<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="0F3B5BF7" />
+	<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="X" />
+</div>
+        <div id="loader" style="display: none"><img src="/css/img/loader.gif" /></div>
+        
+        <script type="text/javascript">
+//<![CDATA[
+Sys.WebForms.PageRequestManager._initialize('ScriptManager1', 'ctl01', [], [], [], 90, '');
+//]]>
+</script>
+
+        <a id="hlTakaisinHakutuloksiin" class="hakutulokseen" href="/Laakehakutulokset.aspx?ehto=burana">Takaisin hakutulokseen</a>
+        <div class="tuote">
+            <div class="tiedot">
+                
+                        <div class="nimi">
+                            <span id="lvLaakeNimi_lblValmiste_0">BURANA tabletti, kalvopäällysteinen 400 mg 30 fol</span>&nbsp;(ORION PHARMA)
+                        </div>
+                        <div class="reseptiluokitus">
+                            Vnr <span id="lvLaakeNimi_lblDVnr_0">117648</span>
+                            <span id="lvLaakeNimi_lblElainlaake_0"></span>
+                            | <span id="lvLaakeNimi_lblReseptiluokitus_0"> Itsehoitolääke</span>
+                        </div>
+                    
+                <div class="kelakorvaustieto alaotsikko">
+                    KELA-korvaus<br />
+                    <select name="rblKelakorvaustieto" onchange="showLoader();setTimeout(&#39;__doPostBack(\&#39;rblKelakorvaustieto\&#39;,\&#39;\&#39;)&#39;, 0)" id="rblKelakorvaustieto" class="rblKelakorvaustieto chosen-select" RepeatDirection="Vertical">
+	<option selected="selected" value="0">Ei korvausta</option>
+
+</select>
+                </div>
+                
+                        <div class="hinnat">
+                            <div class="container">
+                                <div class="inner">
+                                    <span class="alaotsikko">Pakkauksen <span id="lvValmisteet_lblHintalaji_0">enimmäishinta</span><sup><span id="lvValmisteet_lblKorvausHuomautus_0"></span></sup></span>
+                                    <div class="hinta"><span id="lvValmisteet_lblHinta_0">  9,99 €</span></div>
+                                </div>
+                            </div>
+                            <div class="container">
+                                <div class="inner">
+                                    <span class="alaotsikko"><span id="lvValmisteet_lblKorvaus_0">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                    <div class="hinta"><span id="lvValmisteet_lblHintaAsiakkaalle_0">  12,45 €</span></div>
+                                    <span id="lvValmisteet_lblKelakorvaus_0" class="kelakorvaus">ei korvausta</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="saatavuus">
+                            <p class="otsikko">Saatavuus</p>
+                            <span id="lvValmisteet_lblSaatavuus_0">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                            <div class="linkit">
+                                <span id="lvValmisteet_lblLinkkiLahin_0" class="linkki lahin">
+                                    <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                    <a onclick="javascript:return haeSijainti(&#39;117648&amp;ehto=burana&#39;, 0, 0);" id="lvValmisteet_btnLahin_apteekki_0" href="javascript:__doPostBack(&#39;lvValmisteet$ctrl0$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                <span id="lvValmisteet_lblLinkkiVerkkokauppa_0" class="linkki verkkokauppa">
+                                    <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                    <a onclick="javascript:return haeSijainti(&#39;117648&amp;ehto=burana&#39;, 1, 0);" id="lvValmisteet_btnLahin_verkkokauppa_0" href="javascript:__doPostBack(&#39;lvValmisteet$ctrl0$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                <div class="linkki kaikki">
+                                    <a onclick="javascript:return haeSijainti(&#39;117648&amp;ehto=burana&#39;, 0, 1);" id="lvValmisteet_btnKaikki_apteekit_0" href="javascript:__doPostBack(&#39;lvValmisteet$ctrl0$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                </div>
+                            </div>
+                        </div>
+                    
+            </div>
+        </div>
+        <div id="vaihtokelpoiset-sama-koko">
+            <div class="haitari" onclick="haitari('vaihtokelpoiset-sama-koko')">
+                <div>Vaihtokelpoiset, sama pakkauskoko</div>
+                <div class="nuoli alas"><i class="fas fa-angle-down"></i></div>
+                <div class="nuoli ylos"><i class="fas fa-angle-up"></i></div>
+            </div>
+            <div class="listaus">
+                
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoiset_lblValmiste_0">BURANA tabletti, kalvopäällysteinen 400 mg 30 fol</span>&nbsp;(ORION PHARMA)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoiset_lblDVnr_0">117648</span>
+                                <span id="lvVaihtokelpoiset_lblElainlaake_0"></span>
+                                | <span id="lvVaihtokelpoiset_lblReseptiluokitus_0"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoiset_lblHintalaji_0">enimmäishinta</span><sup><span id="lvVaihtokelpoiset_lblKorvausHuomautus_0"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoiset_lblHinta_0">  9,99 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoiset_lblKorvaus_0">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoiset_lblHintaAsiakkaalle_0">  12,45 €</span></div>
+                                        <span id="lvVaihtokelpoiset_lblKelakorvaus_0" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoiset_lblSaatavuus_0">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoiset_lblLinkkiLahin_0" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;117648&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoiset_btnLahin_apteekki_0" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl0$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoiset_lblLinkkiVerkkokauppa_0" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;117648&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoiset_btnLahin_verkkokauppa_0" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl0$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;117648&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoiset_btnKaikki_apteekit_0" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl0$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoiset_lblValmiste_1">BURANA tabletti, kalvopäällysteinen 400 mg 30 kpl</span>&nbsp;(ORION PHARMA)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoiset_lblDVnr_1">070009</span>
+                                <span id="lvVaihtokelpoiset_lblElainlaake_1"></span>
+                                | <span id="lvVaihtokelpoiset_lblReseptiluokitus_1"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoiset_lblHintalaji_1">enimmäishinta</span><sup><span id="lvVaihtokelpoiset_lblKorvausHuomautus_1"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoiset_lblHinta_1">  9,99 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoiset_lblKorvaus_1">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoiset_lblHintaAsiakkaalle_1">  12,45 €</span></div>
+                                        <span id="lvVaihtokelpoiset_lblKelakorvaus_1" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoiset_lblSaatavuus_1">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoiset_lblLinkkiLahin_1" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;070009&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoiset_btnLahin_apteekki_1" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl1$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoiset_lblLinkkiVerkkokauppa_1" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;070009&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoiset_btnLahin_verkkokauppa_1" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl1$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;070009&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoiset_btnKaikki_apteekit_1" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl1$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoiset_lblValmiste_2">BURANA-CAPS kapseli, pehmeä 400 mg 30 fol</span>&nbsp;(ORION PHARMA)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoiset_lblDVnr_2">145297</span>
+                                <span id="lvVaihtokelpoiset_lblElainlaake_2"></span>
+                                | <span id="lvVaihtokelpoiset_lblReseptiluokitus_2"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoiset_lblHintalaji_2">enimmäishinta</span><sup><span id="lvVaihtokelpoiset_lblKorvausHuomautus_2"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoiset_lblHinta_2">  13,98 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoiset_lblKorvaus_2">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoiset_lblHintaAsiakkaalle_2">  16,44 €</span></div>
+                                        <span id="lvVaihtokelpoiset_lblKelakorvaus_2" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoiset_lblSaatavuus_2">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoiset_lblLinkkiLahin_2" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;145297&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoiset_btnLahin_apteekki_2" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl2$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoiset_lblLinkkiVerkkokauppa_2" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;145297&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoiset_btnLahin_verkkokauppa_2" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl2$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;145297&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoiset_btnKaikki_apteekit_2" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl2$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoiset_lblValmiste_3">IBULINECAPS kapseli, pehmeä 400 mg 30 fol</span>&nbsp;(FYSIOLINE)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoiset_lblDVnr_3">518386</span>
+                                <span id="lvVaihtokelpoiset_lblElainlaake_3"></span>
+                                | <span id="lvVaihtokelpoiset_lblReseptiluokitus_3"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoiset_lblHintalaji_3">enimmäishinta</span><sup><span id="lvVaihtokelpoiset_lblKorvausHuomautus_3"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoiset_lblHinta_3">  9,93 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoiset_lblKorvaus_3">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoiset_lblHintaAsiakkaalle_3">  12,39 €</span></div>
+                                        <span id="lvVaihtokelpoiset_lblKelakorvaus_3" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoiset_lblSaatavuus_3">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoiset_lblLinkkiLahin_3" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;518386&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoiset_btnLahin_apteekki_3" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl3$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoiset_lblLinkkiVerkkokauppa_3" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;518386&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoiset_btnLahin_verkkokauppa_3" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl3$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;518386&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoiset_btnKaikki_apteekit_3" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl3$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoiset_lblValmiste_4">IBUMAX tabletti, kalvopäällysteinen 400 mg 30 fol</span>&nbsp;(VITABALANS)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoiset_lblDVnr_4">175992</span>
+                                <span id="lvVaihtokelpoiset_lblElainlaake_4"></span>
+                                | <span id="lvVaihtokelpoiset_lblReseptiluokitus_4"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoiset_lblHintalaji_4">enimmäishinta</span><sup><span id="lvVaihtokelpoiset_lblKorvausHuomautus_4"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoiset_lblHinta_4">  3,96 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoiset_lblKorvaus_4">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoiset_lblHintaAsiakkaalle_4">  6,42 €</span></div>
+                                        <span id="lvVaihtokelpoiset_lblKelakorvaus_4" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoiset_lblSaatavuus_4">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoiset_lblLinkkiLahin_4" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;175992&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoiset_btnLahin_apteekki_4" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl4$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoiset_lblLinkkiVerkkokauppa_4" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;175992&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoiset_btnLahin_verkkokauppa_4" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl4$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;175992&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoiset_btnKaikki_apteekit_4" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl4$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoiset_lblValmiste_5">IBUMAX tabletti, kalvopäällysteinen 400 mg 30 kpl</span>&nbsp;(VITABALANS)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoiset_lblDVnr_5">418361</span>
+                                <span id="lvVaihtokelpoiset_lblElainlaake_5"></span>
+                                | <span id="lvVaihtokelpoiset_lblReseptiluokitus_5"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoiset_lblHintalaji_5">enimmäishinta</span><sup><span id="lvVaihtokelpoiset_lblKorvausHuomautus_5"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoiset_lblHinta_5">  3,96 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoiset_lblKorvaus_5">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoiset_lblHintaAsiakkaalle_5">  6,42 €</span></div>
+                                        <span id="lvVaihtokelpoiset_lblKelakorvaus_5" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoiset_lblSaatavuus_5">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoiset_lblLinkkiLahin_5" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;418361&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoiset_btnLahin_apteekki_5" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl5$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoiset_lblLinkkiVerkkokauppa_5" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;418361&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoiset_btnLahin_verkkokauppa_5" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl5$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;418361&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoiset_btnKaikki_apteekit_5" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl5$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoiset_lblValmiste_6">IBUSAL tabletti, kalvopäällysteinen 400 mg 30 fol</span>&nbsp;(ORION PHARMA)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoiset_lblDVnr_6">557173</span>
+                                <span id="lvVaihtokelpoiset_lblElainlaake_6"></span>
+                                | <span id="lvVaihtokelpoiset_lblReseptiluokitus_6"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoiset_lblHintalaji_6">enimmäishinta</span><sup><span id="lvVaihtokelpoiset_lblKorvausHuomautus_6"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoiset_lblHinta_6">  7,98 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoiset_lblKorvaus_6">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoiset_lblHintaAsiakkaalle_6">  10,44 €</span></div>
+                                        <span id="lvVaihtokelpoiset_lblKelakorvaus_6" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoiset_lblSaatavuus_6">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoiset_lblLinkkiLahin_6" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;557173&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoiset_btnLahin_apteekki_6" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl6$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoiset_lblLinkkiVerkkokauppa_6" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;557173&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoiset_btnLahin_verkkokauppa_6" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl6$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;557173&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoiset_btnKaikki_apteekit_6" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl6$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoiset_lblValmiste_7">IBUTABS tabletti, kalvopäällysteinen 400 mg 30 fol</span>&nbsp;(ORION PHARMA)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoiset_lblDVnr_7">141019</span>
+                                <span id="lvVaihtokelpoiset_lblElainlaake_7"></span>
+                                | <span id="lvVaihtokelpoiset_lblReseptiluokitus_7"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoiset_lblHintalaji_7">enimmäishinta</span><sup><span id="lvVaihtokelpoiset_lblKorvausHuomautus_7"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoiset_lblHinta_7">  3,72 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoiset_lblKorvaus_7">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoiset_lblHintaAsiakkaalle_7">  6,18 €</span></div>
+                                        <span id="lvVaihtokelpoiset_lblKelakorvaus_7" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoiset_lblSaatavuus_7">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoiset_lblLinkkiLahin_7" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;141019&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoiset_btnLahin_apteekki_7" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl7$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoiset_lblLinkkiVerkkokauppa_7" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;141019&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoiset_btnLahin_verkkokauppa_7" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl7$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;141019&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoiset_btnKaikki_apteekit_7" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl7$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoiset_lblValmiste_8">IBUXIN tabletti, kalvopäällysteinen 400 mg 30 fol</span>&nbsp;(TEVA FINLAND)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoiset_lblDVnr_8">155494</span>
+                                <span id="lvVaihtokelpoiset_lblElainlaake_8"></span>
+                                | <span id="lvVaihtokelpoiset_lblReseptiluokitus_8"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoiset_lblHintalaji_8">enimmäishinta</span><sup><span id="lvVaihtokelpoiset_lblKorvausHuomautus_8"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoiset_lblHinta_8">  3,96 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoiset_lblKorvaus_8">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoiset_lblHintaAsiakkaalle_8">  6,42 €</span></div>
+                                        <span id="lvVaihtokelpoiset_lblKelakorvaus_8" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoiset_lblSaatavuus_8">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoiset_lblLinkkiLahin_8" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;155494&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoiset_btnLahin_apteekki_8" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl8$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoiset_lblLinkkiVerkkokauppa_8" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;155494&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoiset_btnLahin_verkkokauppa_8" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl8$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;155494&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoiset_btnKaikki_apteekit_8" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl8$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoiset_lblValmiste_9">IBUXIN-CAPS kapseli, pehmeä 400 mg 30 fol</span>&nbsp;(TEVA FINLAND)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoiset_lblDVnr_9">130972</span>
+                                <span id="lvVaihtokelpoiset_lblElainlaake_9"></span>
+                                | <span id="lvVaihtokelpoiset_lblReseptiluokitus_9"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoiset_lblHintalaji_9">enimmäishinta</span><sup><span id="lvVaihtokelpoiset_lblKorvausHuomautus_9"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoiset_lblHinta_9">  12,44 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoiset_lblKorvaus_9">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoiset_lblHintaAsiakkaalle_9">  14,90 €</span></div>
+                                        <span id="lvVaihtokelpoiset_lblKelakorvaus_9" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoiset_lblSaatavuus_9">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoiset_lblLinkkiLahin_9" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;130972&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoiset_btnLahin_apteekki_9" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl9$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoiset_lblLinkkiVerkkokauppa_9" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;130972&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoiset_btnLahin_verkkokauppa_9" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl9$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;130972&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoiset_btnKaikki_apteekit_9" href="javascript:__doPostBack(&#39;lvVaihtokelpoiset$ctrl9$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                <div id="divInfo" class="infoInline">
+                    <span id="lblInfo"></span>
+                </div>
+            </div>
+        </div>
+        <div id="vaihtokelpoiset-kaikki-koot">
+            <div class="haitari" onclick="haitari('vaihtokelpoiset-kaikki-koot')">
+                <div>Vaihtokelpoiset, kaikki pakkauskoot</div>
+                <div class="nuoli alas"><i class="fas fa-angle-down"></i></div>
+                <div class="nuoli ylos"><i class="fas fa-angle-up"></i></div>
+            </div>
+            <div class="listaus">
+                
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoisetKaikki_lblValmiste_0">BURANA tabletti, kalvopäällysteinen 400 mg 10 fol</span>&nbsp;(ORION PHARMA)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoisetKaikki_lblDVnr_0">436162</span>
+                                <span id="lvVaihtokelpoisetKaikki_lblElainlaake_0"></span>
+                                | <span id="lvVaihtokelpoisetKaikki_lblReseptiluokitus_0"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoisetKaikki_lblHintalaji_0">enimmäishinta</span><sup><span id="lvVaihtokelpoisetKaikki_lblKorvausHuomautus_0"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHinta_0">  3,97 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoisetKaikki_lblKorvaus_0">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHintaAsiakkaalle_0">  6,43 €</span></div>
+                                        <span id="lvVaihtokelpoisetKaikki_lblKelakorvaus_0" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoisetKaikki_lblSaatavuus_0">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiLahin_0" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;436162&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_apteekki_0" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl0$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiVerkkokauppa_0" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;436162&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_verkkokauppa_0" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl0$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;436162&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoisetKaikki_btnKaikki_apteekit_0" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl0$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoisetKaikki_lblValmiste_1">BURANA tabletti, kalvopäällysteinen 400 mg 10 kpl</span>&nbsp;(ORION PHARMA)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoisetKaikki_lblDVnr_1">371320</span>
+                                <span id="lvVaihtokelpoisetKaikki_lblElainlaake_1"></span>
+                                | <span id="lvVaihtokelpoisetKaikki_lblReseptiluokitus_1"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoisetKaikki_lblHintalaji_1">enimmäishinta</span><sup><span id="lvVaihtokelpoisetKaikki_lblKorvausHuomautus_1"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHinta_1">  3,97 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoisetKaikki_lblKorvaus_1">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHintaAsiakkaalle_1">  6,43 €</span></div>
+                                        <span id="lvVaihtokelpoisetKaikki_lblKelakorvaus_1" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoisetKaikki_lblSaatavuus_1">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiLahin_1" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;371320&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_apteekki_1" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl1$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiVerkkokauppa_1" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;371320&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_verkkokauppa_1" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl1$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;371320&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoisetKaikki_btnKaikki_apteekit_1" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl1$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoisetKaikki_lblValmiste_2">BURANA tabletti, kalvopäällysteinen 400 mg 100 kpl</span>&nbsp;(ORION PHARMA)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoisetKaikki_lblDVnr_2">117655</span>
+                                <span id="lvVaihtokelpoisetKaikki_lblElainlaake_2"></span>
+                                | <span id="lvVaihtokelpoisetKaikki_lblReseptiluokitus_2"> Reseptilääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoisetKaikki_lblHintalaji_2">hinta</span><sup><span id="lvVaihtokelpoisetKaikki_lblKorvausHuomautus_2">*</span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHinta_2">  10,39 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoisetKaikki_lblKorvaus_2">Hinta korvattuna</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHintaAsiakkaalle_2">  6,23 €</span></div>
+                                        <span id="lvVaihtokelpoisetKaikki_lblKelakorvaus_2" class="kelakorvaus">KELA-korvaus:   4,16 €</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoisetKaikki_lblSaatavuus_2">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiLahin_2" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;117655&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_apteekki_2" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl2$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiVerkkokauppa_2" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;117655&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_verkkokauppa_2" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl2$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;117655&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoisetKaikki_btnKaikki_apteekit_2" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl2$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoisetKaikki_lblValmiste_3">BURANA tabletti, kalvopäällysteinen 400 mg 20 fol</span>&nbsp;(ORION PHARMA)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoisetKaikki_lblDVnr_3">136618</span>
+                                <span id="lvVaihtokelpoisetKaikki_lblElainlaake_3"></span>
+                                | <span id="lvVaihtokelpoisetKaikki_lblReseptiluokitus_3"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoisetKaikki_lblHintalaji_3">enimmäishinta</span><sup><span id="lvVaihtokelpoisetKaikki_lblKorvausHuomautus_3"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHinta_3">  7,72 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoisetKaikki_lblKorvaus_3">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHintaAsiakkaalle_3">  10,18 €</span></div>
+                                        <span id="lvVaihtokelpoisetKaikki_lblKelakorvaus_3" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoisetKaikki_lblSaatavuus_3">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiLahin_3" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;136618&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_apteekki_3" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl3$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiVerkkokauppa_3" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;136618&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_verkkokauppa_3" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl3$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;136618&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoisetKaikki_btnKaikki_apteekit_3" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl3$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoisetKaikki_lblValmiste_4">BURANA tabletti, kalvopäällysteinen 400 mg 30 fol</span>&nbsp;(ORION PHARMA)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoisetKaikki_lblDVnr_4">117648</span>
+                                <span id="lvVaihtokelpoisetKaikki_lblElainlaake_4"></span>
+                                | <span id="lvVaihtokelpoisetKaikki_lblReseptiluokitus_4"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoisetKaikki_lblHintalaji_4">enimmäishinta</span><sup><span id="lvVaihtokelpoisetKaikki_lblKorvausHuomautus_4"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHinta_4">  9,99 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoisetKaikki_lblKorvaus_4">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHintaAsiakkaalle_4">  12,45 €</span></div>
+                                        <span id="lvVaihtokelpoisetKaikki_lblKelakorvaus_4" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoisetKaikki_lblSaatavuus_4">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiLahin_4" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;117648&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_apteekki_4" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl4$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiVerkkokauppa_4" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;117648&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_verkkokauppa_4" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl4$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;117648&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoisetKaikki_btnKaikki_apteekit_4" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl4$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoisetKaikki_lblValmiste_5">BURANA tabletti, kalvopäällysteinen 400 mg 30 kpl</span>&nbsp;(ORION PHARMA)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoisetKaikki_lblDVnr_5">070009</span>
+                                <span id="lvVaihtokelpoisetKaikki_lblElainlaake_5"></span>
+                                | <span id="lvVaihtokelpoisetKaikki_lblReseptiluokitus_5"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoisetKaikki_lblHintalaji_5">enimmäishinta</span><sup><span id="lvVaihtokelpoisetKaikki_lblKorvausHuomautus_5"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHinta_5">  9,99 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoisetKaikki_lblKorvaus_5">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHintaAsiakkaalle_5">  12,45 €</span></div>
+                                        <span id="lvVaihtokelpoisetKaikki_lblKelakorvaus_5" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoisetKaikki_lblSaatavuus_5">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiLahin_5" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;070009&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_apteekki_5" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl5$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiVerkkokauppa_5" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;070009&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_verkkokauppa_5" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl5$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;070009&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoisetKaikki_btnKaikki_apteekit_5" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl5$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoisetKaikki_lblValmiste_6">BURANA-CAPS kapseli, pehmeä 400 mg 10 fol</span>&nbsp;(ORION PHARMA)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoisetKaikki_lblDVnr_6">591230</span>
+                                <span id="lvVaihtokelpoisetKaikki_lblElainlaake_6"></span>
+                                | <span id="lvVaihtokelpoisetKaikki_lblReseptiluokitus_6"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoisetKaikki_lblHintalaji_6">enimmäishinta</span><sup><span id="lvVaihtokelpoisetKaikki_lblKorvausHuomautus_6"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHinta_6">  4,99 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoisetKaikki_lblKorvaus_6">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHintaAsiakkaalle_6">  7,45 €</span></div>
+                                        <span id="lvVaihtokelpoisetKaikki_lblKelakorvaus_6" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoisetKaikki_lblSaatavuus_6">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiLahin_6" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;591230&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_apteekki_6" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl6$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiVerkkokauppa_6" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;591230&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_verkkokauppa_6" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl6$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;591230&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoisetKaikki_btnKaikki_apteekit_6" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl6$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoisetKaikki_lblValmiste_7">BURANA-CAPS kapseli, pehmeä 400 mg 100 fol</span>&nbsp;(ORION PHARMA)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoisetKaikki_lblDVnr_7">591305</span>
+                                <span id="lvVaihtokelpoisetKaikki_lblElainlaake_7"></span>
+                                | <span id="lvVaihtokelpoisetKaikki_lblReseptiluokitus_7"> Reseptilääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoisetKaikki_lblHintalaji_7">hinta</span><sup><span id="lvVaihtokelpoisetKaikki_lblKorvausHuomautus_7">*</span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHinta_7">  16,13 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoisetKaikki_lblKorvaus_7">Hinta korvattuna</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHintaAsiakkaalle_7">  16,13 €</span></div>
+                                        <span id="lvVaihtokelpoisetKaikki_lblKelakorvaus_7" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoisetKaikki_lblSaatavuus_7">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiLahin_7" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;591305&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_apteekki_7" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl7$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiVerkkokauppa_7" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;591305&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_verkkokauppa_7" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl7$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;591305&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoisetKaikki_btnKaikki_apteekit_7" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl7$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoisetKaikki_lblValmiste_8">BURANA-CAPS kapseli, pehmeä 400 mg 20 fol</span>&nbsp;(ORION PHARMA)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoisetKaikki_lblDVnr_8">140917</span>
+                                <span id="lvVaihtokelpoisetKaikki_lblElainlaake_8"></span>
+                                | <span id="lvVaihtokelpoisetKaikki_lblReseptiluokitus_8"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoisetKaikki_lblHintalaji_8">enimmäishinta</span><sup><span id="lvVaihtokelpoisetKaikki_lblKorvausHuomautus_8"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHinta_8">  9,99 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoisetKaikki_lblKorvaus_8">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHintaAsiakkaalle_8">  12,45 €</span></div>
+                                        <span id="lvVaihtokelpoisetKaikki_lblKelakorvaus_8" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoisetKaikki_lblSaatavuus_8">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiLahin_8" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;140917&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_apteekki_8" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl8$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiVerkkokauppa_8" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;140917&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_verkkokauppa_8" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl8$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;140917&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoisetKaikki_btnKaikki_apteekit_8" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl8$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoisetKaikki_lblValmiste_9">BURANA-CAPS kapseli, pehmeä 400 mg 30 fol</span>&nbsp;(ORION PHARMA)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoisetKaikki_lblDVnr_9">145297</span>
+                                <span id="lvVaihtokelpoisetKaikki_lblElainlaake_9"></span>
+                                | <span id="lvVaihtokelpoisetKaikki_lblReseptiluokitus_9"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoisetKaikki_lblHintalaji_9">enimmäishinta</span><sup><span id="lvVaihtokelpoisetKaikki_lblKorvausHuomautus_9"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHinta_9">  13,98 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoisetKaikki_lblKorvaus_9">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHintaAsiakkaalle_9">  16,44 €</span></div>
+                                        <span id="lvVaihtokelpoisetKaikki_lblKelakorvaus_9" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoisetKaikki_lblSaatavuus_9">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiLahin_9" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;145297&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_apteekki_9" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl9$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiVerkkokauppa_9" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;145297&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_verkkokauppa_9" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl9$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;145297&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoisetKaikki_btnKaikki_apteekit_9" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl9$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoisetKaikki_lblValmiste_10">IBULINECAPS kapseli, pehmeä 400 mg 30 fol</span>&nbsp;(FYSIOLINE)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoisetKaikki_lblDVnr_10">518386</span>
+                                <span id="lvVaihtokelpoisetKaikki_lblElainlaake_10"></span>
+                                | <span id="lvVaihtokelpoisetKaikki_lblReseptiluokitus_10"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoisetKaikki_lblHintalaji_10">enimmäishinta</span><sup><span id="lvVaihtokelpoisetKaikki_lblKorvausHuomautus_10"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHinta_10">  9,93 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoisetKaikki_lblKorvaus_10">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHintaAsiakkaalle_10">  12,39 €</span></div>
+                                        <span id="lvVaihtokelpoisetKaikki_lblKelakorvaus_10" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoisetKaikki_lblSaatavuus_10">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiLahin_10" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;518386&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_apteekki_10" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl10$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiVerkkokauppa_10" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;518386&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_verkkokauppa_10" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl10$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;518386&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoisetKaikki_btnKaikki_apteekit_10" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl10$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoisetKaikki_lblValmiste_11">IBUMAX tabletti, kalvopäällysteinen 400 mg 10 fol</span>&nbsp;(VITABALANS)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoisetKaikki_lblDVnr_11">175968</span>
+                                <span id="lvVaihtokelpoisetKaikki_lblElainlaake_11"></span>
+                                | <span id="lvVaihtokelpoisetKaikki_lblReseptiluokitus_11"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoisetKaikki_lblHintalaji_11">enimmäishinta</span><sup><span id="lvVaihtokelpoisetKaikki_lblKorvausHuomautus_11"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHinta_11">  1,96 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoisetKaikki_lblKorvaus_11">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHintaAsiakkaalle_11">  4,42 €</span></div>
+                                        <span id="lvVaihtokelpoisetKaikki_lblKelakorvaus_11" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoisetKaikki_lblSaatavuus_11">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiLahin_11" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;175968&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_apteekki_11" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl11$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiVerkkokauppa_11" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;175968&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_verkkokauppa_11" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl11$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;175968&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoisetKaikki_btnKaikki_apteekit_11" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl11$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoisetKaikki_lblValmiste_12">IBUMAX tabletti, kalvopäällysteinen 400 mg 100 kpl</span>&nbsp;(VITABALANS)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoisetKaikki_lblDVnr_12">176073</span>
+                                <span id="lvVaihtokelpoisetKaikki_lblElainlaake_12"></span>
+                                | <span id="lvVaihtokelpoisetKaikki_lblReseptiluokitus_12"> Reseptilääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoisetKaikki_lblHintalaji_12">hinta</span><sup><span id="lvVaihtokelpoisetKaikki_lblKorvausHuomautus_12">*</span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHinta_12">  9,89 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoisetKaikki_lblKorvaus_12">Hinta korvattuna</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHintaAsiakkaalle_12">  5,93 €</span></div>
+                                        <span id="lvVaihtokelpoisetKaikki_lblKelakorvaus_12" class="kelakorvaus">KELA-korvaus:   3,96 €</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoisetKaikki_lblSaatavuus_12">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiLahin_12" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;176073&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_apteekki_12" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl12$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiVerkkokauppa_12" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;176073&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_verkkokauppa_12" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl12$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;176073&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoisetKaikki_btnKaikki_apteekit_12" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl12$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoisetKaikki_lblValmiste_13">IBUMAX tabletti, kalvopäällysteinen 400 mg 20 fol</span>&nbsp;(VITABALANS)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoisetKaikki_lblDVnr_13">132864</span>
+                                <span id="lvVaihtokelpoisetKaikki_lblElainlaake_13"></span>
+                                | <span id="lvVaihtokelpoisetKaikki_lblReseptiluokitus_13"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoisetKaikki_lblHintalaji_13">enimmäishinta</span><sup><span id="lvVaihtokelpoisetKaikki_lblKorvausHuomautus_13"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHinta_13">  3,35 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoisetKaikki_lblKorvaus_13">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHintaAsiakkaalle_13">  5,81 €</span></div>
+                                        <span id="lvVaihtokelpoisetKaikki_lblKelakorvaus_13" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoisetKaikki_lblSaatavuus_13">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiLahin_13" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;132864&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_apteekki_13" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl13$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiVerkkokauppa_13" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;132864&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_verkkokauppa_13" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl13$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;132864&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoisetKaikki_btnKaikki_apteekit_13" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl13$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoisetKaikki_lblValmiste_14">IBUMAX tabletti, kalvopäällysteinen 400 mg 30 fol</span>&nbsp;(VITABALANS)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoisetKaikki_lblDVnr_14">175992</span>
+                                <span id="lvVaihtokelpoisetKaikki_lblElainlaake_14"></span>
+                                | <span id="lvVaihtokelpoisetKaikki_lblReseptiluokitus_14"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoisetKaikki_lblHintalaji_14">enimmäishinta</span><sup><span id="lvVaihtokelpoisetKaikki_lblKorvausHuomautus_14"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHinta_14">  3,96 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoisetKaikki_lblKorvaus_14">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHintaAsiakkaalle_14">  6,42 €</span></div>
+                                        <span id="lvVaihtokelpoisetKaikki_lblKelakorvaus_14" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoisetKaikki_lblSaatavuus_14">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiLahin_14" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;175992&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_apteekki_14" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl14$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiVerkkokauppa_14" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;175992&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_verkkokauppa_14" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl14$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;175992&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoisetKaikki_btnKaikki_apteekit_14" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl14$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoisetKaikki_lblValmiste_15">IBUMAX tabletti, kalvopäällysteinen 400 mg 30 kpl</span>&nbsp;(VITABALANS)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoisetKaikki_lblDVnr_15">418361</span>
+                                <span id="lvVaihtokelpoisetKaikki_lblElainlaake_15"></span>
+                                | <span id="lvVaihtokelpoisetKaikki_lblReseptiluokitus_15"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoisetKaikki_lblHintalaji_15">enimmäishinta</span><sup><span id="lvVaihtokelpoisetKaikki_lblKorvausHuomautus_15"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHinta_15">  3,96 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoisetKaikki_lblKorvaus_15">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHintaAsiakkaalle_15">  6,42 €</span></div>
+                                        <span id="lvVaihtokelpoisetKaikki_lblKelakorvaus_15" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoisetKaikki_lblSaatavuus_15">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiLahin_15" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;418361&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_apteekki_15" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl15$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiVerkkokauppa_15" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;418361&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_verkkokauppa_15" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl15$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;418361&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoisetKaikki_btnKaikki_apteekit_15" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl15$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoisetKaikki_lblValmiste_16">IBUSAL tabletti, kalvopäällysteinen 400 mg 10 fol</span>&nbsp;(ORION PHARMA)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoisetKaikki_lblDVnr_16">043679</span>
+                                <span id="lvVaihtokelpoisetKaikki_lblElainlaake_16"></span>
+                                | <span id="lvVaihtokelpoisetKaikki_lblReseptiluokitus_16"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoisetKaikki_lblHintalaji_16">enimmäishinta</span><sup><span id="lvVaihtokelpoisetKaikki_lblKorvausHuomautus_16"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHinta_16">  3,46 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoisetKaikki_lblKorvaus_16">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHintaAsiakkaalle_16">  5,92 €</span></div>
+                                        <span id="lvVaihtokelpoisetKaikki_lblKelakorvaus_16" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoisetKaikki_lblSaatavuus_16">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiLahin_16" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;043679&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_apteekki_16" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl16$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiVerkkokauppa_16" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;043679&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_verkkokauppa_16" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl16$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;043679&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoisetKaikki_btnKaikki_apteekit_16" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl16$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoisetKaikki_lblValmiste_17">IBUSAL tabletti, kalvopäällysteinen 400 mg 30 fol</span>&nbsp;(ORION PHARMA)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoisetKaikki_lblDVnr_17">557173</span>
+                                <span id="lvVaihtokelpoisetKaikki_lblElainlaake_17"></span>
+                                | <span id="lvVaihtokelpoisetKaikki_lblReseptiluokitus_17"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoisetKaikki_lblHintalaji_17">enimmäishinta</span><sup><span id="lvVaihtokelpoisetKaikki_lblKorvausHuomautus_17"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHinta_17">  7,98 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoisetKaikki_lblKorvaus_17">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHintaAsiakkaalle_17">  10,44 €</span></div>
+                                        <span id="lvVaihtokelpoisetKaikki_lblKelakorvaus_17" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoisetKaikki_lblSaatavuus_17">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiLahin_17" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;557173&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_apteekki_17" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl17$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiVerkkokauppa_17" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;557173&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_verkkokauppa_17" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl17$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;557173&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoisetKaikki_btnKaikki_apteekit_17" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl17$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoisetKaikki_lblValmiste_18">IBUTABS tabletti, kalvopäällysteinen 400 mg 10 fol</span>&nbsp;(ORION PHARMA)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoisetKaikki_lblDVnr_18">006181</span>
+                                <span id="lvVaihtokelpoisetKaikki_lblElainlaake_18"></span>
+                                | <span id="lvVaihtokelpoisetKaikki_lblReseptiluokitus_18"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoisetKaikki_lblHintalaji_18">enimmäishinta</span><sup><span id="lvVaihtokelpoisetKaikki_lblKorvausHuomautus_18"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHinta_18">  1,88 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoisetKaikki_lblKorvaus_18">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHintaAsiakkaalle_18">  4,34 €</span></div>
+                                        <span id="lvVaihtokelpoisetKaikki_lblKelakorvaus_18" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoisetKaikki_lblSaatavuus_18">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiLahin_18" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;006181&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_apteekki_18" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl18$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiVerkkokauppa_18" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;006181&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_verkkokauppa_18" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl18$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;006181&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoisetKaikki_btnKaikki_apteekit_18" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl18$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoisetKaikki_lblValmiste_19">IBUTABS tabletti, kalvopäällysteinen 400 mg 30 fol</span>&nbsp;(ORION PHARMA)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoisetKaikki_lblDVnr_19">141019</span>
+                                <span id="lvVaihtokelpoisetKaikki_lblElainlaake_19"></span>
+                                | <span id="lvVaihtokelpoisetKaikki_lblReseptiluokitus_19"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoisetKaikki_lblHintalaji_19">enimmäishinta</span><sup><span id="lvVaihtokelpoisetKaikki_lblKorvausHuomautus_19"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHinta_19">  3,72 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoisetKaikki_lblKorvaus_19">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHintaAsiakkaalle_19">  6,18 €</span></div>
+                                        <span id="lvVaihtokelpoisetKaikki_lblKelakorvaus_19" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoisetKaikki_lblSaatavuus_19">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiLahin_19" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;141019&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_apteekki_19" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl19$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiVerkkokauppa_19" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;141019&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_verkkokauppa_19" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl19$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;141019&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoisetKaikki_btnKaikki_apteekit_19" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl19$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoisetKaikki_lblValmiste_20">IBUXIN tabletti, kalvopäällysteinen 400 mg 10 fol</span>&nbsp;(TEVA FINLAND)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoisetKaikki_lblDVnr_20">013094</span>
+                                <span id="lvVaihtokelpoisetKaikki_lblElainlaake_20"></span>
+                                | <span id="lvVaihtokelpoisetKaikki_lblReseptiluokitus_20"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoisetKaikki_lblHintalaji_20">enimmäishinta</span><sup><span id="lvVaihtokelpoisetKaikki_lblKorvausHuomautus_20"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHinta_20">  1,96 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoisetKaikki_lblKorvaus_20">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHintaAsiakkaalle_20">  4,42 €</span></div>
+                                        <span id="lvVaihtokelpoisetKaikki_lblKelakorvaus_20" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoisetKaikki_lblSaatavuus_20">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiLahin_20" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;013094&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_apteekki_20" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl20$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiVerkkokauppa_20" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;013094&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_verkkokauppa_20" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl20$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;013094&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoisetKaikki_btnKaikki_apteekit_20" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl20$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoisetKaikki_lblValmiste_21">IBUXIN tabletti, kalvopäällysteinen 400 mg 100 fol</span>&nbsp;(TEVA FINLAND)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoisetKaikki_lblDVnr_21">013615</span>
+                                <span id="lvVaihtokelpoisetKaikki_lblElainlaake_21"></span>
+                                | <span id="lvVaihtokelpoisetKaikki_lblReseptiluokitus_21"> Reseptilääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoisetKaikki_lblHintalaji_21">hinta</span><sup><span id="lvVaihtokelpoisetKaikki_lblKorvausHuomautus_21">*</span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHinta_21">  9,89 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoisetKaikki_lblKorvaus_21">Hinta korvattuna</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHintaAsiakkaalle_21">  5,93 €</span></div>
+                                        <span id="lvVaihtokelpoisetKaikki_lblKelakorvaus_21" class="kelakorvaus">KELA-korvaus:   3,96 €</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoisetKaikki_lblSaatavuus_21">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiLahin_21" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;013615&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_apteekki_21" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl21$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiVerkkokauppa_21" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;013615&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_verkkokauppa_21" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl21$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;013615&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoisetKaikki_btnKaikki_apteekit_21" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl21$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoisetKaikki_lblValmiste_22">IBUXIN tabletti, kalvopäällysteinen 400 mg 30 fol</span>&nbsp;(TEVA FINLAND)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoisetKaikki_lblDVnr_22">155494</span>
+                                <span id="lvVaihtokelpoisetKaikki_lblElainlaake_22"></span>
+                                | <span id="lvVaihtokelpoisetKaikki_lblReseptiluokitus_22"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoisetKaikki_lblHintalaji_22">enimmäishinta</span><sup><span id="lvVaihtokelpoisetKaikki_lblKorvausHuomautus_22"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHinta_22">  3,96 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoisetKaikki_lblKorvaus_22">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHintaAsiakkaalle_22">  6,42 €</span></div>
+                                        <span id="lvVaihtokelpoisetKaikki_lblKelakorvaus_22" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoisetKaikki_lblSaatavuus_22">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiLahin_22" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;155494&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_apteekki_22" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl22$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiVerkkokauppa_22" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;155494&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_verkkokauppa_22" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl22$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;155494&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoisetKaikki_btnKaikki_apteekit_22" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl22$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoisetKaikki_lblValmiste_23">IBUXIN-CAPS kapseli, pehmeä 400 mg 10 fol</span>&nbsp;(TEVA FINLAND)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoisetKaikki_lblDVnr_23">401886</span>
+                                <span id="lvVaihtokelpoisetKaikki_lblElainlaake_23"></span>
+                                | <span id="lvVaihtokelpoisetKaikki_lblReseptiluokitus_23"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoisetKaikki_lblHintalaji_23">enimmäishinta</span><sup><span id="lvVaihtokelpoisetKaikki_lblKorvausHuomautus_23"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHinta_23">  4,65 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoisetKaikki_lblKorvaus_23">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHintaAsiakkaalle_23">  7,11 €</span></div>
+                                        <span id="lvVaihtokelpoisetKaikki_lblKelakorvaus_23" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoisetKaikki_lblSaatavuus_23">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiLahin_23" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;401886&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_apteekki_23" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl23$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiVerkkokauppa_23" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;401886&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_verkkokauppa_23" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl23$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;401886&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoisetKaikki_btnKaikki_apteekit_23" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl23$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="tiedot">
+                            <div class="nimi">
+                                <span id="lvVaihtokelpoisetKaikki_lblValmiste_24">IBUXIN-CAPS kapseli, pehmeä 400 mg 30 fol</span>&nbsp;(TEVA FINLAND)
+                            </div>
+                            <div class="reseptiluokitus">
+                                Vnr <span id="lvVaihtokelpoisetKaikki_lblDVnr_24">130972</span>
+                                <span id="lvVaihtokelpoisetKaikki_lblElainlaake_24"></span>
+                                | <span id="lvVaihtokelpoisetKaikki_lblReseptiluokitus_24"> Itsehoitolääke</span>
+                            </div>
+                            <div class="hinnat">
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko">Pakkauksen <span id="lvVaihtokelpoisetKaikki_lblHintalaji_24">enimmäishinta</span><sup><span id="lvVaihtokelpoisetKaikki_lblKorvausHuomautus_24"></span></sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHinta_24">  12,44 €</span></div>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="inner">
+                                        <span class="alaotsikko"><span id="lvVaihtokelpoisetKaikki_lblKorvaus_24">Enimmäishinta reseptillä</span><sup>*</sup></span>
+                                        <div class="hinta"><span id="lvVaihtokelpoisetKaikki_lblHintaAsiakkaalle_24">  14,90 €</span></div>
+                                        <span id="lvVaihtokelpoisetKaikki_lblKelakorvaus_24" class="kelakorvaus">ei korvausta</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="saatavuus">
+                                <p class="otsikko">Saatavuus</p>
+                                <span id="lvVaihtokelpoisetKaikki_lblSaatavuus_24">
+<div class="varastossa kylla">
+Varastossa. Varmista lääkkeen saatavuus apteekistasi.
+</div></span>
+                                <div class="linkit">
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiLahin_24" class="linkki lahin">
+                                        <div class="kuvake"><img src="/css/img/apteekki.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;130972&amp;ehto=burana&#39;, 0, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_apteekki_24" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl24$btnLahin_apteekki&#39;,&#39;&#39;)">Etsi lähin apteekki</a></span>
+                                    <span id="lvVaihtokelpoisetKaikki_lblLinkkiVerkkokauppa_24" class="linkki verkkokauppa">
+                                        <div class="kuvake"><img src="/css/img/verkkokauppa.png" alt="" /></div>
+                                        <a onclick="javascript:return haeSijainti(&#39;130972&amp;ehto=burana&#39;, 1, 0);" id="lvVaihtokelpoisetKaikki_btnLahin_verkkokauppa_24" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl24$btnLahin_verkkokauppa&#39;,&#39;&#39;)">Osta verkosta</a></span>
+                                    <div class="linkki kaikki">
+                                        <a onclick="javascript:return haeSijainti(&#39;130972&amp;ehto=burana&#39;, 0, 1);" id="lvVaihtokelpoisetKaikki_btnKaikki_apteekit_24" href="javascript:__doPostBack(&#39;lvVaihtokelpoisetKaikki$ctrl24$btnKaikki_apteekit&#39;,&#39;&#39;)">Näytä kaikki apteekit</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                <div id="divInfoKaikki" class="infoInline">
+                    <span id="lblInfoKaikki"></span>
+                </div>
+            </div>
+        </div>
+        <div id="alaviitteet">
+
+            <p>* Hinta sisältää reseptikohtaisen toimitusmaksun 
+            2,46 € 
+            (antibioottimikstuuroilla 
+            4,37 € sisältäen veden lisäyksen). 
+            Toimitettaessa useampia pakkauksia kerralla maksu peritään vain kerran. 100-prosenttisesti korvattavilla valmisteilla hinta on kiinteä 4,5 € (reseptikohtainen omavastuuosuus).
+            <br />
+            (<a href='http://www.finlex.fi/fi/laki/ajantasa/2013/20130713' target="_blank">Valtioneuvoston asetus lääketaksasta 17.10.2013/713  3 § ja 4 §</a>)
+            </p>
+            <p>
+            ** Korvauksen saaminen edellyttää vuosittaisen alkuomavastuun täyttymistä. Kela-korvaus lasketaan pääsääntöisesti valmisteen hinnasta. Mikäli valmisteen hinta on korkeampi kuin sille asetettu viitehinta, viitehinnan ylittävästä osuudesta ei makseta korvausta.
+            </p>
+            <p>
+            Korvauksen saamisen edellytyksenä on, että lääke on määrätty <b>sairauden hoitoon</b><br />
+            ja että korvauksen saamisen muut ehdot täyttyvät.
+            </p>
+        </div>
+        <div id="kayttoehdot"><a id="hlKayttoehdot" href="/Kayttoehdot.aspx" target="_blank">Käyttöehdot</a></div>
+    </form>
+</body>
+</html>

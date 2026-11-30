@@ -83,6 +83,59 @@
     return li;
   }
 
+  // Lääkettä ei ole missään haetuista apteekeista: selkeä toteamus ja seuraavat askeleet.
+  function naytaEiVarastossa(data) {
+    var q = data.query;
+    var n = data.not_in_stock.length;
+    var box = el("section", "eiole");
+    box.appendChild(el("h2", null, q.kaupunki ? "Ei varastossa kaupungissa " + q.kaupunki : "Ei varastossa " + q.km + " km säteellä"));
+    var haettu = [q.nimi, q.mg, q.koko ? "pakkauskoko " + q.koko : null].filter(Boolean).join(", ");
+    box.appendChild(el("p", null,
+      (q.kaupunki ? "Yhdessäkään kaupungin apteekissa" : "Yhdessäkään apteekissa " + q.km + " km säteellä") +
+      " ei ole juuri nyt hakemaasi lääkettä (" + haettu + ")."));
+
+    var toimet = el("div", "eiole-toimet");
+    var naytaKaikki = el("button", "pilleri", "Näytä apteekit silti");
+    naytaKaikki.type = "button";
+    naytaKaikki.addEventListener("click", function () {
+      kaikkiValinta.checked = true;
+      naytaTarkennus(true);
+      hae(lomakkeenParametrit(), true);
+    });
+    toimet.appendChild(naytaKaikki);
+    if (q.kaupunki) {
+      var vaihda = el("button", "pilleri", "Vaihda kaupunkia");
+      vaihda.type = "button";
+      vaihda.addEventListener("click", function () {
+        kaupunkiKentta.focus();
+        try { kaupunkiKentta.showPicker(); } catch (e) { /* vanha selain: kohdistus riittää */ }
+      });
+      toimet.appendChild(vaihda);
+    } else {
+      var isompi = Array.prototype.map.call(form.elements.km.options, function (o) { return Number(o.value); })
+        .filter(function (km) { return km > q.km; }).sort(function (a, b) { return a - b; })[0];
+      if (isompi) {
+        var laajenna = el("button", "pilleri", "Hae " + isompi + " km säteeltä");
+        laajenna.type = "button";
+        laajenna.addEventListener("click", function () {
+          form.elements.km.value = String(isompi);
+          hae(lomakkeenParametrit(), true);
+        });
+        toimet.appendChild(laajenna);
+      }
+    }
+    box.appendChild(toimet);
+
+    var lista = el("details", "eiole-pakkaukset");
+    lista.appendChild(el("summary", null, n === 1 ? "Tarkistettu 1 pakkaus" : "Tarkistetut " + n + " pakkausta"));
+    var ul = el("ul");
+    data.not_in_stock.forEach(function (p) { ul.appendChild(el("li", null, p.name)); });
+    lista.appendChild(ul);
+    box.appendChild(lista);
+    box.appendChild(el("p", "eiole-aika", "Tiedot haettu klo " + data.fetched_at + "."));
+    tulokset.appendChild(box);
+  }
+
   function naytaTulokset(data) {
     tulokset.textContent = "";
     var q = data.query;
@@ -93,6 +146,7 @@
       data.package_count + (data.package_count === 1 ? " pakkaus haettu, " : " pakkausta haettu, ") +
       (q.kaikki ? rivit + " apteekkiriviä." : rivit + " apteekkia, joissa on varastossa.") +
       " Tiedot haettu klo " + data.fetched_at + ".";
+    if (!data.results.length && data.not_in_stock.length) { naytaEiVarastossa(data); return; }
     tulokset.appendChild(yhteenveto);
 
     if (!data.results.length && !data.not_in_stock.length) {

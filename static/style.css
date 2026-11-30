@@ -176,6 +176,17 @@ button.pilleri { display: inline-flex; align-items: center; gap: 8px; }
 @media (prefers-reduced-motion: reduce) { .tila .haetaan::before { animation: none; } }
 
 /* Tulokset */
+.tulokset:not(:empty) { margin-top: 26px; }
+/* Ei varastossa missään: selkeä toteamus, seuraavat askeleet ja pakkaukset avattavana listana */
+.eiole { background: var(--pinta); border: 1px solid var(--viiva); border-radius: 16px; padding: 22px 22px 16px; }
+.eiole h2 { margin: 0 0 6px; font-size: 1.4rem; line-height: 1.25; display: flex; align-items: baseline; gap: 12px; }
+.eiole h2::before { content: ""; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--puna); }
+.eiole p { margin: 0; }
+.eiole-toimet { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+.eiole-pakkaukset { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--viiva); font-size: 0.95rem; color: var(--muste-2); }
+.eiole-pakkaukset summary { cursor: pointer; padding: 4px 0; border-radius: 6px; }
+.eiole-pakkaukset ul { margin: 6px 0 0; padding-left: 20px; }
+.eiole .eiole-aika { margin-top: 8px; font-size: 0.875rem; color: var(--muste-2); }
 .yhteenveto { margin: 0 0 4px; color: var(--muste-2); font-size: 0.95rem; }
 .pakkaus {
   margin-top: 16px;

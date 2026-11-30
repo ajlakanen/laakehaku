@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from bs4 import BeautifulSoup
 
 BASE = "https://laakehakupalvelu.apteekkariliitto.fi"
-USER_AGENT = "laakehaku-cli/1.0 (python-requests)"
+USER_AGENT = "laakehaku/1.1 (+https://laakehaku.ajdev.fi)"
 
 # Jyväskylän keskusta
 DEFAULT_LAT = 62.2426
@@ -44,8 +44,16 @@ class Pharmacy:
 # --------------------------------------------------------------------------
 
 
+try:  # lxml on noin kymmenen kertaa html.parseria nopeampi; ei pakollinen.
+    import lxml  # noqa: F401
+
+    _PARSER = "lxml"
+except ImportError:  # pragma: no cover
+    _PARSER = "html.parser"
+
+
 def _soup(html: str) -> BeautifulSoup:
-    return BeautifulSoup(html, "html.parser")
+    return BeautifulSoup(html, _PARSER)
 
 
 def _clean(text: str) -> str:
@@ -173,6 +181,26 @@ def nearby(pharmacies: list[Pharmacy], radius_km: float) -> list[Pharmacy]:
     return sorted(inside, key=lambda p: (_STOCK_ORDER.get(p.stock, 9), p.distance_km))
 
 
+_CITY_RE = re.compile(r"\b\d{5}\s+(.+?)\s*$")
+
+
+def city_of(pharmacy: Pharmacy) -> str:
+    """Osoitteen postitoimipaikka: 'Polttolinja 7, 40520 JYVÄSKYLÄ' -> 'Jyväskylä'."""
+    m = _CITY_RE.search(pharmacy.address)
+    raw = m.group(1) if m else pharmacy.address.rsplit(",", 1)[-1]
+    return raw.strip().title()
+
+
+def in_city(pharmacies: list[Pharmacy], city: str, pharmacy: str | None = None) -> list[Pharmacy]:
+    """Kaupungin (postitoimipaikan) apteekit, halutessa vain nimetty apteekki. Varastossa olevat ensin."""
+    want = city.strip().casefold()
+    chosen = [p for p in pharmacies if city_of(p).casefold() == want]
+    if pharmacy:
+        want_name = pharmacy.strip().casefold()
+        chosen = [p for p in chosen if p.name.casefold() == want_name]
+    return sorted(chosen, key=lambda p: (_STOCK_ORDER.get(p.stock, 9), p.distance_km))
+
+
 def _fmt_km(km: float) -> str:
     if km < 1:
         return f"{round(km * 1000)} m"
@@ -254,10 +282,123 @@ def fetch_pharmacies(session, vnr: str, lat: float, lng: float) -> list[Pharmacy
 
 
 # --------------------------------------------------------------------------
-# Komentorivi
+# Haku (yhteinen komentoriville ja web-käyttöliittymälle)
 # --------------------------------------------------------------------------
 
 MANY_PACKAGES = 8  # tätä useammasta pakkauksesta kerrotaan, että haku kestää
+
+
+class SearchError(Exception):
+    """Haku ei tuottanut tulosta syystä, joka kerrotaan käyttäjälle sellaisenaan."""
+
+    def __init__(self, message: str, packages: list[Package] | None = None):
+        super().__init__(message)
+        self.message = message
+        self.packages = packages or []
+
+
+@dataclass(frozen=True)
+class PackageResult:
+    package: Package
+    pharmacies: list[Pharmacy]  # hakusäteellä, varastossa olevat ensin
+
+
+@dataclass(frozen=True)
+class SearchResult:
+    lat: float
+    lng: float
+    radius_km: float
+    results: list[PackageResult]  # pakkaukset, joille löytyi näytettäviä apteekkeja
+    not_in_stock: list[Package]  # pakkaukset, joita ei ole missään säteellä (vain kun show_all=False)
+    package_count: int  # haettujen pakkausten määrä yhteensä
+
+
+def search(
+    session,
+    name: str,
+    mg: str | None,
+    size: str | None,
+    lat: float,
+    lng: float,
+    radius_km: float = DEFAULT_RADIUS_KM,
+    *,
+    interchangeables: bool = True,
+    show_all: bool = False,
+    max_packages: int | None = None,
+    city: str | None = None,
+    pharmacy: str | None = None,
+    progress=None,
+    fetchers=None,
+) -> SearchResult:
+    """Hakee lääkkeen pakkaukset ja niiden saatavuuden lähiapteekeista.
+
+    Jos city on annettu, hakusäteen sijaan otetaan mukaan kaupungin (postitoimipaikan)
+    apteekit, ja pharmacy rajaa niistä yhden nimen perusteella. Kun yksi apteekki on
+    valittu, näytetään sen tilanne joka pakkaukselle (show_all).
+    progress(viesti) kutsutaan, kun haku on pitkä. Nostaa SearchErrorin, jos tuotteita
+    ei löydy, mikään ei täsmää vahvuuteen/kokoon tai pakkauksia on yli max_packages.
+    fetchers on valinnainen (search_results, interchangeables, pharmacies) -kolmikko,
+    jolla kutsuja voi esimerkiksi välimuistittaa palvelupyynnöt.
+    """
+    if pharmacy:
+        show_all = True
+    if fetchers is None:
+        fetchers = (fetch_search_results, fetch_interchangeables, fetch_pharmacies)
+    get_results, get_interchangeables, get_pharmacies = fetchers
+    from concurrent.futures import ThreadPoolExecutor
+
+    found = get_results(session, name)
+    if not found:
+        raise SearchError(f"Hakuehdolla '{name}' ei löytynyt tuotteita.")
+    matching = [p for p in found if package_matches(p.name, mg, size)]
+    if not matching:
+        raise SearchError(
+            f"Hakuehdolla '{name}' löytyi {len(found)} pakkausta, mutta mikään ei täsmää vahvuuteen/kokoon.",
+            packages=found,
+        )
+
+    # Laajenna rinnakkaisvalmisteisiin (sama pakkauskoko), poista kaksoiskappaleet.
+    packages: dict[str, Package] = {p.vnr: p for p in matching}
+    if interchangeables:
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            alt_lists = list(pool.map(lambda p: get_interchangeables(session, p.vnr), matching))
+        for alts in alt_lists:
+            for alt in alts:
+                packages.setdefault(alt.vnr, alt)
+
+    pkgs = list(packages.values())
+    if max_packages is not None and len(pkgs) > max_packages:
+        raise SearchError(
+            f"Hakuun osuu {len(pkgs)} pakkausta (enintään {max_packages}). "
+            "Tarkenna hakua antamalla vahvuus ja pakkauskoko.",
+            packages=pkgs,
+        )
+    if progress is not None and len(pkgs) > MANY_PACKAGES:
+        progress(f"Haetaan {len(pkgs)} pakkauksen saatavuus, tämä kestää hetken...")
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        all_lists = list(pool.map(lambda pkg: get_pharmacies(session, pkg.vnr, lat, lng), pkgs))
+
+    if city and all_lists and not in_city(all_lists[0], city):
+        raise SearchError(f"Kaupungista '{city}' ei löytynyt yhtään apteekkia.")
+    if pharmacy and all_lists and city and not in_city(all_lists[0], city, pharmacy):
+        raise SearchError(f"Apteekkia '{pharmacy}' ei löytynyt kaupungista '{city}'.")
+
+    results: list[PackageResult] = []
+    not_in_stock: list[Package] = []
+    for pkg, all_pharmacies in zip(pkgs, all_lists):
+        pharmacies = in_city(all_pharmacies, city, pharmacy) if city else nearby(all_pharmacies, radius_km)
+        if not show_all:
+            pharmacies = [p for p in pharmacies if p.stock == "Kyllä"]
+            if not pharmacies:
+                not_in_stock.append(pkg)
+                continue
+        results.append(PackageResult(pkg, pharmacies))
+    return SearchResult(lat, lng, radius_km, results, not_in_stock, len(pkgs))
+
+
+# --------------------------------------------------------------------------
+# Komentorivi
+# --------------------------------------------------------------------------
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -276,6 +417,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--lat", type=float, help="leveysaste (vaihtoehto --paikka:lle)")
     ap.add_argument("--lng", type=float, help="pituusaste (vaihtoehto --paikka:lle)")
     ap.add_argument("--km", type=float, default=DEFAULT_RADIUS_KM, help=f"hakusäde km (oletus {DEFAULT_RADIUS_KM:g})")
+    ap.add_argument("--kaupunki", help="näytä kaupungin (postitoimipaikan) kaikki apteekit säteen sijaan, esim. 'Jyväskylä'")
+    ap.add_argument("--apteekki", help="vain tämä apteekki (nimi täsmälleen), vaatii --kaupunki")
     ap.add_argument("--ei-rinnakkaisia", action="store_true", help="älä hae vaihtokelpoisia rinnakkaisvalmisteita")
     ap.add_argument("--kaikki", action="store_true", help="näytä myös apteekit ja pakkaukset, joissa tuotetta EI ole varastossa")
     args = ap.parse_args(argv)
@@ -285,6 +428,12 @@ def main(argv: list[str] | None = None) -> int:
         sys.stderr.reconfigure(encoding="utf-8")
 
     s = _session()
+
+    if args.apteekki and not args.kaupunki:
+        print("--apteekki vaatii --kaupunki.", file=sys.stderr)
+        return 1
+    if args.kaupunki and not args.paikka and args.lat is None:
+        args.paikka = args.kaupunki  # etäisyydet kaupungin keskustasta
 
     if args.paikka:
         try:
@@ -301,57 +450,38 @@ def main(argv: list[str] | None = None) -> int:
     else:
         lat, lng = DEFAULT_LAT, DEFAULT_LNG
 
-    found = fetch_search_results(s, args.nimi)
-    if not found:
-        print(f"Hakuehdolla '{args.nimi}' ei löytynyt tuotteita.", file=sys.stderr)
+    try:
+        result = search(
+            s, args.nimi, args.mg, args.koko, lat, lng, args.km,
+            interchangeables=not args.ei_rinnakkaisia,
+            show_all=args.kaikki,
+            city=args.kaupunki,
+            pharmacy=args.apteekki,
+            progress=lambda msg: print(msg, file=sys.stderr),
+        )
+    except SearchError as e:
+        print(e.message, file=sys.stderr)
+        if e.packages:
+            print("Pakkaukset:", file=sys.stderr)
+            for p in e.packages:
+                print(f"  {p.name}", file=sys.stderr)
         return 1
-    matching = [p for p in found if package_matches(p.name, args.mg, args.koko)]
-    if not matching:
-        print(f"Hakuehdolla '{args.nimi}' löytyi {len(found)} pakkausta, mutta mikään ei täsmää "
-              f"vahvuuteen/kokoon. Pakkaukset:", file=sys.stderr)
-        for p in found:
-            print(f"  {p.name}", file=sys.stderr)
-        return 1
-    from concurrent.futures import ThreadPoolExecutor
 
-    # Laajenna rinnakkaisvalmisteisiin (sama pakkauskoko), poista kaksoiskappaleet.
-    packages: dict[str, Package] = {p.vnr: p for p in matching}
-    if not args.ei_rinnakkaisia:
-        with ThreadPoolExecutor(max_workers=4) as pool:
-            alt_lists = list(pool.map(lambda p: fetch_interchangeables(s, p.vnr), matching))
-        for alts in alt_lists:
-            for alt in alts:
-                packages.setdefault(alt.vnr, alt)
-
-    pkgs = list(packages.values())
-    if len(pkgs) > MANY_PACKAGES:
-        print(f"Haetaan {len(pkgs)} pakkauksen saatavuus, tämä kestää hetken...", file=sys.stderr)
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        results = list(pool.map(lambda pkg: fetch_pharmacies(s, pkg.vnr, lat, lng), pkgs))
-
-    first = True
-    not_in_stock: list[Package] = []
-    for pkg, all_pharmacies in zip(pkgs, results):
-        pharmacies = nearby(all_pharmacies, args.km)
-        if not args.kaikki:
-            pharmacies = [p for p in pharmacies if p.stock == "Kyllä"]
-            if not pharmacies:
-                not_in_stock.append(pkg)
-                continue
-        if not first:
+    for i, r in enumerate(result.results):
+        if i:
             print()
-        first = False
-        print(format_report(pkg, pharmacies))
+        print(format_report(r.package, r.pharmacies))
 
-    if not_in_stock:
-        if not first:
+    if result.not_in_stock:
+        if result.results:
             print()
-        n = len(not_in_stock)
-        print(f"Ei varastossa yhdessäkään apteekissa {args.km:g} km säteellä: "
+        n = len(result.not_in_stock)
+        where = f"kaupungissa {args.kaupunki}" if args.kaupunki else f"{args.km:g} km säteellä"
+        print(f"Ei varastossa yhdessäkään apteekissa {where}: "
               f"{n} pakkaus{'' if n == 1 else 'ta'} (näytä --kaikki):")
-        for pkg in not_in_stock:
+        for pkg in result.not_in_stock:
             print(f"  {pkg.name}")
-    elif first:
+    elif not result.results:
         print(f"Ei apteekkeja {args.km:g} km säteellä.")
     return 0
 

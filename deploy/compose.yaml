@@ -1,0 +1,64 @@
+# Esimerkkipystytys Docker Composella ja Cloudflare Tunnelilla.
+# Käyttö: cp .env.example .env, täytä TUNNEL_TOKEN, docker compose up -d --build
+#
+#   Internet → Cloudflare → cloudflared ──edge──> app:8000 ──> laakehakupalvelu.apteekkariliitto.fi
+#                                                             └─> nominatim.openstreetmap.org
+#
+# Hostille EI julkaista portteja: ainoa sisäänpääsy on Cloudflare Tunnelin lähtevä yhteys.
+# Sovellus ei tallenna mitään; sillä ei ole kantaa eikä volumeja.
+#
+# Muistikatto (MiB): app 256 + cloudflared 64 = 320.
+#
+# Ainoa salaisuus on TUNNEL_TOKEN tiedostossa deploy/.env (malli .env.example).
+# Konekohtaiset lisäykset (esim. kiinteät nimipalvelimet) kuuluvat tiedostoon
+# deploy/compose.override.yaml, jonka Compose lukee automaattisesti ja joka ei ole versionhallinnassa.
+name: laakehaku
+
+x-hardening: &hardening
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  app:
+    container_name: laakehaku-app
+    build:
+      context: ..
+      target: runner
+    image: laakehaku-app:${LAAKEHAKU_TAG:-current}
+    <<: *hardening
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    environment:
+      TZ: Europe/Helsinki
+      LAAKEHAKU_MAX_PACKAGES: ${LAAKEHAKU_MAX_PACKAGES:-40}
+      LAAKEHAKU_RATE_LIMIT_PER_MIN: ${LAAKEHAKU_RATE_LIMIT_PER_MIN:-10}
+      LAAKEHAKU_MAX_CONCURRENT: ${LAAKEHAKU_MAX_CONCURRENT:-3}
+    mem_limit: 256m
+    memswap_limit: 256m
+    cpus: 1
+    pids_limit: 128
+    networks: [edge]
+
+  cloudflared:
+    container_name: laakehaku-cloudflared
+    image: cloudflare/cloudflared:2026.10.3
+    <<: *hardening
+    read_only: true
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?aseta deploy/.env}
+    mem_limit: 64m
+    memswap_limit: 64m
+    pids_limit: 64
+    networks: [edge]
+    depends_on:
+      app:
+        condition: service_healthy
+
+networks:
+  edge: {}

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lääkehaku</title>
+<meta name="description" content="Missä apteekissa lääke on juuri nyt varastossa? Haku Apteekkariliiton lääkehakupalvelusta.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231f7a57'/%3E%3Cpath d='M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main class="sivu">
+  <header class="ylaosa">
+    <a class="merkki" href="/">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z" fill="#fff"/></svg>
+      Lääkehaku
+    </a>
+    <h1>Missä apteekissa lääkettä on juuri nyt?</h1>
+    <p class="ingressi">Kirjoita lääkkeen nimi ja valitse kaupunki. Näet apteekit, joiden hyllyssä sitä on.</p>
+  </header>
+
+  <form id="haku" class="haku" autocomplete="off">
+    <div class="kapseli">
+      <label class="piilo" for="nimi">Lääkkeen nimi</label>
+      <input id="nimi" name="nimi" type="text" required placeholder="Lääkkeen nimi, esim. Burana" inputmode="search" enterkeyhint="search">
+      <button type="submit" id="hae" class="ensisijainen">Hae</button>
+    </div>
+
+    <div class="paikka">
+    <div class="rivi rivi-paikka" id="paikka-kaupunki">
+      <label class="kentta">
+        <span>Kaupunki</span>
+        <select name="kaupunki">
+          <option value="Jyväskylä" selected>Jyväskylä</option>
+        </select>
+      </label>
+      <label class="kentta">
+        <span>Apteekki</span>
+        <select name="apteekki">
+          <option value="">Kaikki kaupungin apteekit</option>
+        </select>
+      </label>
+    </div>
+    <div class="rivi rivi-paikka" id="paikka-sijainti" hidden>
+      <label class="kentta">
+        <span>Säde omasta sijainnistasi</span>
+        <select name="km">
+          <option value="2">2 km</option>
+          <option value="5">5 km</option>
+          <option value="10" selected>10 km</option>
+          <option value="20">20 km</option>
+          <option value="50">50 km</option>
+        </select>
+      </label>
+    </div>
+    <p class="sijainti-rivi">
+      <button type="button" id="sijainti" class="tekstinappi">Käytä sijaintiani</button>
+      <span id="sijainti-viesti" role="status"></span>
+    </p>
+    </div>
+
+    <details id="tarkenna" class="tarkenna">
+      <summary>Tarkenna hakua</summary>
+      <div class="tarkenna-sisalto">
+        <div class="rivi">
+          <label class="kentta">
+            <span>Vahvuus (mg)</span>
+            <input name="mg" type="text" placeholder="esim. 400" inputmode="decimal">
+          </label>
+          <label class="kentta">
+            <span>Pakkauskoko (kpl)</span>
+            <input name="koko" type="text" placeholder="esim. 30" inputmode="numeric">
+          </label>
+        </div>
+        <p class="vihje">Vahvuus ja pakkauskoko nopeuttavat hakua.</p>
+        <label class="valinta"><input type="checkbox" name="rinnakkaiset" checked> Myös rinnakkaisvalmisteet</label>
+        <label class="valinta"><input type="checkbox" name="kaikki"> Näytä myös apteekit, joissa ei ole varastossa</label>
+      </div>
+    </details>
+  </form>
+
+  <section id="tila" class="tila" aria-live="polite"></section>
+  <section id="tulokset" class="tulokset"></section>
+
+  <footer class="alatunniste">
+    <p>Varastotieto tulee <a href="https://www.apteekki.fi" rel="noopener">Apteekkariliiton lääkehakupalvelusta</a> ja on apteekkien itse ilmoittamaa. Se voi olla hetken vanhaa, joten varmista saatavuus apteekista ennen kuin lähdet hakemaan.</p>
+    <p>Kaupunki on osoitteen postitoimipaikka: esimerkiksi Palokan ja Vaajakosken apteekit löytyvät omilla nimillään, eivät Jyväskylän alta. Etäisyys lasketaan kaupungin keskustasta (OpenStreetMapin Nominatim). Jokainen pakkaus haetaan erikseen, enintään {{ max_packages }} pakkausta kerralla.</p>
+  </footer>
+</main>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Lähiverkkokokeilu ilman Cloudflare Tunnelia: julkaisee pelkän sovelluksen hostin porttiin 8095.
+#
+#   TUNNEL_TOKEN=unused docker compose -f compose.yaml -f compose.lan.yaml up -d app
+#
+# Käynnistää pelkän app-kontin (cloudflared jää pois). Oletuksena portti aukeaa vain koneelle
+# itselleen (http://127.0.0.1:8095). Lähiverkkoon se aukeaa antamalla koneen LAN-osoite:
+#
+#   LAAKEHAKU_LAN_BIND=192.0.2.10 TUNNEL_TOKEN=unused docker compose -f compose.yaml -f compose.lan.yaml up -d app
+#
+# Sido yhteen osoitteeseen, älä 0.0.0.0:aan, niin portti ei näy koneen muissa liitännöissä.
+# Huomaa: jos osoite ei ole bootissa vielä käytössä, kun Docker käynnistyy, kontti ei nouse itsestään.
+services:
+  app:
+    ports:
+      - "${LAAKEHAKU_LAN_BIND:-127.0.0.1}:8095:8000"

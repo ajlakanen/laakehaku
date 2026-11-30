@@ -58,3 +58,15 @@ def test_report_says_so_when_nothing_in_range():
     pkg = Package("X 1 mg 1 kpl (Y)", "000000", "Reseptilääke")
     text = format_report(pkg, [])
     assert "Ei apteekkeja" in text
+
+
+def test_city_of_reads_postal_locality():
+    from laakehaku import city_of, in_city
+
+    assert city_of(ph("A", "Kyllä", 1.0)) == "Jyväskylä"
+    assert city_of(Pharmacy("X", "Ei", 1.0, "Asemakatu 8, Sokos-keskus, 40100 JYVÄSKYLÄ", False, "", "", "")) == "Jyväskylä"
+    hki = Pharmacy("H", "Kyllä", 270.0, "Katu 2, 00100 HELSINKI", False, "", "", "")
+    rows = [ph("Kaukana, on", "Kyllä", 40.0), hki, ph("Lähin, ei", "Ei", 0.1), ph("Toinen, on", "Kyllä", 2.0)]
+    assert [p.name for p in in_city(rows, "jyväskylä")] == ["Toinen, on", "Kaukana, on", "Lähin, ei"]
+    assert [p.name for p in in_city(rows, "Jyväskylä", "lähin, ei")] == ["Lähin, ei"]
+    assert in_city(rows, "Helsinki") == [hki]

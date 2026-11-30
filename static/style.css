@@ -1,0 +1,230 @@
+/* Vaalea, rauhallinen apteekkiteema. Tumma teema on jätetty tarkoituksella pois. */
+:root {
+  color-scheme: light;
+  --tausta: #f3f7f5;
+  --pinta: #ffffff;
+  --pinta-2: #e9f1ed;
+  --viiva: #d5e0da;
+  --muste: #1d2b27;
+  --muste-2: #55655f;
+  --vihrea: #1f7a57;
+  --vihrea-tumma: #17604a;
+  --vihrea-vaalea: #e0f0e8;
+  --puna: #a2463a;
+  --puna-vaalea: #f8e9e6;
+  --harmaa-vaalea: #e8eceb;
+  --kelta: #8a5a00;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--tausta);
+  color: var(--muste);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+}
+a { color: var(--vihrea-tumma); text-underline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--vihrea); outline-offset: 2px; }
+.piilo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.sivu { max-width: 680px; margin: 0 auto; padding: 28px 20px 56px; }
+
+/* Yläosa */
+.merkki {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-weight: 700; font-size: 1.1rem;
+  color: var(--vihrea); text-decoration: none;
+}
+.ylaosa h1 {
+  margin: 44px 0 0;
+  font-size: clamp(1.75rem, 5.5vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.ingressi { margin: 12px 0 28px; color: var(--muste-2); max-width: 34em; }
+
+/* Haku: nimi ja nappi muodostavat kapselin */
+.kapseli {
+  display: flex;
+  background: var(--pinta);
+  border: 2px solid var(--vihrea);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.kapseli:focus-within { outline: 3px solid var(--vihrea); outline-offset: 3px; }
+.kapseli input {
+  flex: 1 1 auto; min-width: 0;
+  font: inherit; font-size: 1.15rem;
+  color: var(--muste);
+  background: transparent;
+  border: 0; outline: 0;
+  padding: 0 12px 0 24px;
+  min-height: 58px;
+}
+.kapseli input::placeholder { color: var(--muste-2); opacity: 0.85; }
+.ensisijainen {
+  flex: 0 0 auto;
+  font: inherit; font-size: 1.1rem; font-weight: 700;
+  color: #fff; background: var(--vihrea);
+  border: 0; padding: 0 30px 0 26px;
+  cursor: pointer;
+}
+.ensisijainen:hover { background: var(--vihrea-tumma); }
+.ensisijainen:focus-visible { outline: 2px solid #fff; outline-offset: -6px; border-radius: 999px; }
+.ensisijainen[disabled] { opacity: 0.6; cursor: progress; }
+
+.rivi { display: flex; gap: 14px; flex-wrap: wrap; }
+.paikka { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 18px; }
+.rivi-paikka { flex: 1 1 100%; }
+/* Sijaintitilassa säde on kapea, joten vaihtonappi mahtuu sen viereen samalle riville. */
+#paikka-sijainti { flex: 0 1 260px; }
+.kentta { flex: 1 1 200px; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.kentta > span { font-size: 0.9rem; color: var(--muste-2); padding-left: 2px; }
+.kentta input, .kentta select {
+  font: inherit;
+  color: var(--muste);
+  background: var(--pinta);
+  border: 1px solid var(--viiva);
+  border-radius: 12px;
+  padding: 10px 14px;
+  width: 100%;
+  min-height: 48px;
+}
+.kentta input::placeholder { color: var(--muste-2); opacity: 0.8; }
+
+[hidden] { display: none !important; }
+.sijainti-rivi { margin: 0; min-height: 48px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.tekstinappi {
+  font: inherit; font-weight: 500;
+  color: var(--vihrea-tumma);
+  background: none; border: 0; border-radius: 6px;
+  padding: 8px 2px;
+  cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.tekstinappi[disabled] { opacity: 0.6; cursor: progress; }
+#sijainti-viesti { font-size: 0.9rem; color: var(--muste-2); }
+
+.tarkenna { margin-top: 2px; }
+.tarkenna summary {
+  display: inline-block;
+  cursor: pointer;
+  color: var(--vihrea-tumma);
+  font-weight: 500;
+  padding: 8px 2px;
+  list-style: none;
+  border-radius: 6px;
+}
+.tarkenna summary::-webkit-details-marker { display: none; }
+.tarkenna summary::after {
+  content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 10px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: translateY(-3px) rotate(45deg);
+}
+.tarkenna[open] summary::after { transform: translateY(1px) rotate(-135deg); }
+.tarkenna-sisalto {
+  margin-top: 6px; padding: 16px;
+  background: var(--pinta-2);
+  border-radius: 16px;
+}
+.vihje { margin: 8px 0 14px; font-size: 0.9rem; color: var(--muste-2); }
+.valinta { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.valinta input { width: 20px; height: 20px; accent-color: var(--vihrea); margin: 0; flex: none; }
+.valinta:has(input:disabled) { color: var(--muste-2); }
+
+/* Tila */
+.tila { margin: 26px 0 0; min-height: 1.5em; color: var(--muste-2); }
+/* Ennen ensimmäistä hakua tilarivi on tyhjä: ei varata sille tilaa. */
+.tila:empty { margin: 0; min-height: 0; }
+.tila .virhe { color: var(--puna); background: var(--puna-vaalea); border-radius: 12px; padding: 12px 16px; }
+.tila .virhe ul { margin: 6px 0 0; padding-left: 20px; }
+.tila .haetaan { display: flex; align-items: center; gap: 12px; }
+.tila .haetaan::before {
+  content: ""; flex: none; width: 18px; height: 18px;
+  border: 3px solid var(--vihrea-vaalea); border-top-color: var(--vihrea); border-radius: 50%;
+  animation: pyori 0.9s linear infinite;
+}
+@keyframes pyori { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .tila .haetaan::before { animation: none; } }
+
+/* Tulokset */
+.yhteenveto { margin: 0 0 4px; color: var(--muste-2); font-size: 0.95rem; }
+.pakkaus {
+  margin-top: 16px;
+  background: var(--pinta);
+  border: 1px solid var(--viiva);
+  border-radius: 16px;
+  padding: 18px 20px 4px;
+}
+.pakkaus h2 { margin: 0 0 12px; font-size: 1.15rem; font-weight: 700; line-height: 1.3; }
+.pakkaus h2 small { display: block; font-weight: 400; color: var(--muste-2); font-size: 0.85rem; margin-top: 2px; }
+.lappu {
+  display: inline-block; font-size: 0.8rem; font-weight: 500; padding: 1px 10px; border-radius: 999px;
+  background: var(--pinta-2); color: var(--muste-2); vertical-align: 2px; margin-left: 8px;
+}
+.apteekit { list-style: none; margin: 0; padding: 0; }
+.apteekki {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "nimi aukiolo"
+    "osoite puhelin";
+  column-gap: 16px;
+  row-gap: 3px;
+  padding: 14px 0;
+  border-top: 1px solid var(--viiva);
+  align-items: baseline;
+}
+.nimi { grid-area: nimi; font-weight: 700; }
+.apteekki.ei .nimi, .apteekki.eitietoa .nimi { font-weight: 400; color: var(--muste-2); }
+.varasto {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.85rem; font-weight: 500;
+  padding: 2px 11px 2px 9px; border-radius: 999px;
+  margin-left: 10px; vertical-align: 1px; white-space: nowrap;
+}
+.varasto::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.apteekki.on .varasto { background: var(--vihrea-vaalea); color: var(--vihrea-tumma); }
+.apteekki.ei .varasto { background: var(--puna-vaalea); color: var(--puna); }
+.apteekki.eitietoa .varasto { background: var(--harmaa-vaalea); color: var(--muste-2); }
+.aukiolo { grid-area: aukiolo; font-size: 0.95rem; white-space: nowrap; text-align: right; }
+.aukiolo .auki { color: var(--vihrea-tumma); font-weight: 700; }
+.aukiolo .sulkeutuu { color: var(--kelta); font-weight: 700; }
+.aukiolo .suljettu { color: var(--muste-2); }
+.aukiolo .tunnit { margin-left: 8px; color: var(--muste-2); }
+.osoite { grid-area: osoite; font-size: 0.95rem; color: var(--muste-2); }
+.osoite a { color: inherit; }
+.km { margin-left: 10px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.puhelin { grid-area: puhelin; font-size: 0.95rem; text-align: right; white-space: nowrap; }
+.puhelin a { color: var(--vihrea-tumma); text-decoration: none; }
+.puhelin a:hover { text-decoration: underline; }
+.tyhja { color: var(--muste-2); padding: 10px 0; }
+.eiolemissaan { margin-top: 20px; padding: 16px 20px; background: var(--pinta-2); border-radius: 16px; font-size: 0.95rem; }
+.eiolemissaan p { margin: 0 0 6px; }
+.eiolemissaan ul { margin: 0; padding-left: 20px; color: var(--muste-2); }
+
+.alatunniste { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--viiva); color: var(--muste-2); font-size: 0.875rem; }
+.alatunniste p { margin: 0 0 10px; }
+
+@media (max-width: 560px) {
+  .sivu { padding: 20px 16px 40px; }
+  .ylaosa h1 { margin-top: 30px; }
+  .kapseli input { padding-left: 20px; font-size: 1.05rem; }
+  .ensisijainen { padding: 0 22px 0 18px; }
+  .kentta { flex-basis: 100%; }
+  .pakkaus { padding: 16px 16px 2px; }
+  .apteekki {
+    grid-template-columns: 1fr;
+    grid-template-areas: "nimi" "aukiolo" "osoite" "puhelin";
+    row-gap: 4px;
+  }
+  .varasto { margin-left: 0; }
+  .nimi { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .aukiolo, .puhelin { text-align: left; white-space: normal; }
+  .puhelin a { display: inline-block; padding: 4px 0; }
+}

@@ -221,7 +221,20 @@
     tarkennaPaneeli.hidden = !auki;
     tarkennaNappi.setAttribute("aria-expanded", auki ? "true" : "false");
   }
-  tarkennaNappi.addEventListener("click", function () { naytaTarkennus(tarkennaPaneeli.hidden); });
+  // Suljettu paneeli tarkoittaa, ettei tarkennuksia ole: sulkeminen palauttaa kentät oletuksiin,
+  // jotta piiloon jäänyt vahvuus tai koko ei rajaa seuraavaa hakua.
+  function tyhjennaTarkennus() {
+    form.elements.mg.value = "";
+    form.elements.koko.value = "";
+    form.elements.rinnakkaiset.checked = true;
+    kaikkiValinta.checked = false;
+    paivitaKaikkiValinta();
+  }
+  tarkennaNappi.addEventListener("click", function () {
+    var avataan = tarkennaPaneeli.hidden;
+    if (!avataan) tyhjennaTarkennus();
+    naytaTarkennus(avataan);
+  });
 
   function paivitaApteekit(valittu) {
     var haluttu = kaupunkiKentta.value.trim().toLowerCase();

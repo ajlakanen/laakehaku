@@ -18,14 +18,33 @@
     return km.toFixed(1).replace(".", ",") + " km";
   }
 
-  function naytaVirhe(msg, packages) {
+  // Palvelinvika näytetään punaisena. Muu (ei löytynyt, liian monta hakua) on tavallinen ilmoitus.
+  function naytaVirhe(msg, vakava) {
     tila.textContent = "";
-    var box = el("div", "virhe", msg);
-    if (packages && packages.length) {
-      var ul = el("ul");
-      packages.slice(0, 40).forEach(function (p) { ul.appendChild(el("li", null, p.name)); });
-      if (packages.length > 40) ul.appendChild(el("li", null, "… ja " + (packages.length - 40) + " muuta"));
-      box.appendChild(ul);
+    tila.appendChild(el("div", vakava ? "virhe" : "ilmoitus", msg));
+  }
+
+  // Pakkauksia on liikaa tai mikään ei täsmää: tarjotaan vahvuudet tai koot painikkeina.
+  function naytaRajaus(r, params) {
+    tila.textContent = "";
+    var box = el("div", "rajaus");
+    box.appendChild(el("h2", null, r.otsikko));
+    box.appendChild(el("p", null, r.teksti));
+    if (r.kentta && r.vaihtoehdot.length) {
+      var rivi = el("div", "rajaus-valinnat");
+      r.vaihtoehdot.forEach(function (v) {
+        var b = el("button", "pilleri", v.nimi);
+        b.type = "button";
+        b.addEventListener("click", function () {
+          var p = new URLSearchParams(params.toString());
+          p.set(r.kentta, v.arvo);
+          (r.tyhjenna || []).forEach(function (k) { p.delete(k); });
+          taytaLomake(p);
+          hae(p, true);
+        });
+        rivi.appendChild(b);
+      });
+      box.appendChild(rivi);
     }
     tila.appendChild(box);
   }
@@ -129,16 +148,21 @@
     if (pushUrl) history.pushState(null, "", "?" + params.toString());
 
     fetch("/api/haku?" + params.toString(), { signal: ctrl.signal })
-      .then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
+      .then(function (r) { return r.json().then(function (data) { return { ok: r.ok, status: r.status, data: data }; }); })
       .then(function (res) {
         if (ctrl !== meneillaan) return;
-        if (!res.ok) { naytaVirhe(res.data.error || "Haku epäonnistui.", res.data.packages); tulokset.textContent = ""; return; }
+        if (!res.ok) {
+          tulokset.textContent = "";
+          if (res.data.narrow) naytaRajaus(res.data.narrow, params);
+          else naytaVirhe(res.data.error || "Haku epäonnistui.", res.status >= 500);
+          return;
+        }
         tila.textContent = "";
         naytaTulokset(res.data);
       })
       .catch(function (e) {
         if (e.name === "AbortError") return;
-        naytaVirhe("Yhteys palveluun katkesi. Yritä uudelleen.");
+        naytaVirhe("Yhteys palveluun katkesi. Yritä uudelleen.", true);
       })
       .then(function () { if (ctrl === meneillaan) { haeNappi.disabled = false; meneillaan = null; } });
   }

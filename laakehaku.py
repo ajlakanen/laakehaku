@@ -99,10 +99,92 @@ def _number_pattern(value: str) -> str:
     return re.escape(value.strip().replace(",", ".")).replace("\\.", "[.,]")
 
 
+_NUM = r"\d+(?:[.,]\d+)?"
+# Vahvuus on luku ja yksikkö: 400 mg, 40 mg/ml, 50 mg/g, 0,5 %, 200 mikrog/annos, 100 U/ml, 2/10 mg/ml.
+_STRENGTH_RE = re.compile(
+    rf"(?<![\w,./-])({_NUM}(?:/{_NUM})*)\s*"
+    r"((?:mg|g|kg|mikrog|µg|mcg|ng|%|U|IU|KY|yks|mmol)(?:/[a-zåäöµ]+)?)(?![\wåäö])",
+    re.IGNORECASE,
+)
+# Pakkauskoko on nimen lopussa ennen myyntiluvan haltijaa: 30 fol, 100 ml, 5 x 3 ml.
+_PACK_RE = re.compile(
+    rf"(?<![\w,./-])((?:\d+\s*x\s*)?{_NUM})\s*([a-zåäö]+)\s*(?:\([^()]*\))?\s*$",
+    re.IGNORECASE,
+)
+_NEVER_PACK_UNITS = {"mg", "mikrog", "mcg", "ng", "mmol"}
+
+
+def _pack(name: str):
+    m = _PACK_RE.search(name)
+    return m if m and m.group(2).lower() not in _NEVER_PACK_UNITS else None
+
+
+def package_strengths(name: str) -> list[tuple[str, str]]:
+    """Nimessä mainitut vahvuudet (luku, yksikkö). Lopun pakkauskokoa (esim. 100 g) ei lasketa."""
+    pack = _pack(name)
+    body = name[: pack.start()] if pack else name
+    return [(m.group(1), m.group(2)) for m in _STRENGTH_RE.finditer(body)]
+
+
+def package_strength(name: str) -> str | None:
+    """Pakkauksen vahvuus näytettävässä muodossa, esim. '400 mg' tai '40 mg/ml'."""
+    found = package_strengths(name)
+    return f"{found[0][0]} {found[0][1]}" if found else None
+
+
+def package_size(name: str) -> tuple[str, str] | None:
+    """Pakkauskoko: (luku suodatukseen, näytettävä teksti), esim. ('30', '30 fol')."""
+    pack = _pack(name)
+    if not pack:
+        return None
+    count = re.sub(r"\s*x\s*", " x ", pack.group(1))
+    return re.match(_NUM, count).group(), f"{count} {pack.group(2)}"
+
+
+def _number_key(text: str) -> float:
+    m = re.match(_NUM, text)
+    return float(m.group().replace(",", ".")) if m else 0.0
+
+
+def strength_options(packages: list[Package]) -> list[str]:
+    """Pakkausten eri vahvuudet järjestyksessä: ensin yksikön, sitten suuruuden mukaan."""
+    found = {s for s in (package_strength(p.name) for p in packages) if s}
+    return sorted(found, key=lambda s: (s.split(" ", 1)[1].lower(), _number_key(s)))
+
+
+def size_options(packages: list[Package]) -> list[tuple[str, str]]:
+    """Pakkausten eri koot (luku, teksti) suuruusjärjestyksessä. Sama luku eri yksiköillä näkyy pelkkänä lukuna."""
+    labels: dict[str, set[str]] = {}
+    for p in packages:
+        size = package_size(p.name)
+        if size:
+            labels.setdefault(size[0], set()).add(size[1])
+    return [
+        (value, next(iter(texts)) if len(texts) == 1 else value)
+        for value, texts in sorted(labels.items(), key=lambda kv: _number_key(kv[0]))
+    ]
+
+
 def package_matches(name: str, mg: str | None, size: str | None) -> bool:
-    """Osuuko pakkauksen nimi annettuun vahvuuteen ja pakkauskokoon."""
+    """Osuuko pakkauksen nimi annettuun vahvuuteen ja pakkauskokoon.
+
+    Vahvuus on pelkkä luku ('400', '0,25') tai luku ja yksikkö ('40 mg/ml', '0,5 %').
+    Pelkkä luku osuu mihin tahansa yksikköön.
+    """
     if mg:
-        if not re.search(rf"(?<![\d,.]){_number_pattern(mg)}\s*mg\b", name):
+        m = re.fullmatch(rf"\s*({_NUM}(?:/{_NUM})*)\s*(.*?)\s*", mg)
+        if not m:
+            return False
+        want_num = m.group(1).replace(",", ".")
+        want_unit = re.sub(r"\s+", "", m.group(2)).casefold()
+
+        def hit(num: str, unit: str) -> bool:
+            num = num.replace(",", ".")
+            if want_num != num and want_num not in num.split("/"):
+                return False
+            return not want_unit or unit.casefold() == want_unit
+
+        if not any(hit(num, unit) for num, unit in package_strengths(name)):
             return False
     if size:
         # Pakkauskoko on luku, jota seuraa yksikkö (fol, kpl, ml, ...) tai
@@ -291,10 +373,12 @@ MANY_PACKAGES = 8  # tätä useammasta pakkauksesta kerrotaan, että haku kestä
 class SearchError(Exception):
     """Haku ei tuottanut tulosta syystä, joka kerrotaan käyttäjälle sellaisenaan."""
 
-    def __init__(self, message: str, packages: list[Package] | None = None):
+    def __init__(self, message: str, packages: list[Package] | None = None, kind: str | None = None):
         super().__init__(message)
         self.message = message
         self.packages = packages or []
+        # "too_many" tai "no_match": käyttöliittymä voi tarjota vahvuudet ja koot valittaviksi.
+        self.kind = kind
 
 
 @dataclass(frozen=True)
@@ -355,6 +439,7 @@ def search(
         raise SearchError(
             f"Hakuehdolla '{name}' löytyi {len(found)} pakkausta, mutta mikään ei täsmää vahvuuteen/kokoon.",
             packages=found,
+            kind="no_match",
         )
 
     # Laajenna rinnakkaisvalmisteisiin (sama pakkauskoko), poista kaksoiskappaleet.
@@ -372,6 +457,7 @@ def search(
             f"Hakuun osuu {len(pkgs)} pakkausta (enintään {max_packages}). "
             "Tarkenna hakua antamalla vahvuus ja pakkauskoko.",
             packages=pkgs,
+            kind="too_many",
         )
     if progress is not None and len(pkgs) > MANY_PACKAGES:
         progress(f"Haetaan {len(pkgs)} pakkauksen saatavuus, tämä kestää hetken...")
@@ -411,7 +497,7 @@ def main(argv: list[str] | None = None) -> int:
         epilog="Esim: laake burana 400 30      laake ozempic 1 --km 50      laake burana 400 -p helsinki",
     )
     ap.add_argument("nimi", help="lääkkeen nimi (tai alku)")
-    ap.add_argument("mg", nargs="?", help="vahvuus, esim. 400 tai 0,25")
+    ap.add_argument("mg", nargs="?", help="vahvuus, esim. 400, 0,25 tai '40 mg/ml'")
     ap.add_argument("koko", nargs="?", help="pakkauskoko, esim. 30")
     ap.add_argument("-p", "--paikka", help="paikan nimi tai osoite, esim. 'Palokka' tai 'Kauppakatu 1, Jyväskylä' (oletus Jyväskylän keskusta)")
     ap.add_argument("--lat", type=float, help="leveysaste (vaihtoehto --paikka:lle)")

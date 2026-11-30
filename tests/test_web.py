@@ -65,7 +65,20 @@ def test_too_many_packages_asks_to_narrow(monkeypatch):
     c = _setup(monkeypatch, packages, {})
     r = c.get("/api/haku?nimi=x")
     assert r.status_code == 404
-    assert "Tarkenna" in r.get_json()["error"]
+    data = r.get_json()
+    assert "Tarkenna" in data["error"]
+    # Pakkauslistan sijaan tarjotaan vahvuudet valittaviksi.
+    assert data["narrow"]["kentta"] == "mg"
+    assert data["narrow"]["vaihtoehdot"][0] == {"arvo": "0 mg", "nimi": "0 mg"}
+    assert len(data["narrow"]["vaihtoehdot"]) == web.MAX_PACKAGES + 1
+
+
+def test_too_many_packages_with_strength_offers_sizes(monkeypatch):
+    packages = [Package(f"X 10 mg {i} fol (Y)", f"{i:06d}", "R") for i in range(1, web.MAX_PACKAGES + 2)]
+    c = _setup(monkeypatch, packages, {})
+    narrow = c.get("/api/haku?nimi=x&mg=10").get_json()["narrow"]
+    assert narrow["kentta"] == "koko"
+    assert narrow["vaihtoehdot"][0] == {"arvo": "1", "nimi": "1 fol"}
 
 
 def test_paikka_is_geocoded_and_cached(monkeypatch):

@@ -51,10 +51,34 @@ def test_search_result_has_name_vnr_and_prescription_class():
         # pilkkuvahvuus
         ("OZEMPIC injektioneste, liuos, esitäytetty kynä 0,25 mg 4x0,25 mg annos (NOVO NORDISK)", "0,25", None, True),
         ("OZEMPIC injektioneste, liuos, esitäytetty kynä 0,25 mg 4x0,25 mg annos (NOVO NORDISK)", "0.25", None, True),
+        # vahvuus muussa yksikössä kuin mg
+        ("BURANA oraalisuspensio 40 mg/ml 100 ml (ORION PHARMA)", "40", None, True),
+        ("BURANA oraalisuspensio 40 mg/ml 100 ml (ORION PHARMA)", "40 mg/ml", None, True),
+        ("BURANA oraalisuspensio 40 mg/ml 100 ml (ORION PHARMA)", "40 mg", None, False),
+        ("HYDROCORTISON emulsiovoide 0,5 % 50 g (ORION PHARMA)", "0,5 %", None, True),
+        ("VENTOLINE DISKUS inhalaatiojauhe, annosteltu 200 mikrog/annos 60 annosta (GLAXOSMITHKLINE)", "200", None, True),
+        ("FUCIDIN-HYDROCORTISON emulsiovoide 20/10 mg/g 30 g (ABACUS MEDICINE)", "10", None, True),
+        # lopun pakkauskoko ei ole vahvuus
+        ("HYDROCORTISON emulsiovoide 1 % 50 g (ORION PHARMA)", "50", None, False),
     ],
 )
 def test_package_matches(name, mg, size, expected):
     assert package_matches(name, mg, size) is expected
+
+
+def test_strength_and_size_options():
+    from laakehaku import Package, size_options, strength_options
+
+    packages = [
+        Package("BURANA tabletti 400 mg 30 fol (ORION PHARMA)", "1", "R"),
+        Package("BURANA tabletti 400 mg 30 kpl (ORION PHARMA)", "2", "R"),
+        Package("BURANA tabletti 600 mg 100 kpl (ORION PHARMA)", "3", "R"),
+        Package("BURANA oraalisuspensio 40 mg/ml 100 ml (ORION PHARMA)", "4", "R"),
+        Package("BURANAGEL geeli 50 mg/g 100 g (ORION PHARMA)", "5", "R"),
+        Package("LANTUS injektioneste 100 U/ml ClikSTAR-kynään 5 x 3 ml (SANOFI)", "6", "R"),
+    ]
+    assert strength_options(packages) == ["400 mg", "600 mg", "50 mg/g", "40 mg/ml", "100 U/ml"]
+    assert size_options(packages) == [("5", "5 x 3 ml"), ("30", "30"), ("100", "100")]
 
 
 # --- vaihtokelpoiset --------------------------------------------------------

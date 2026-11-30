@@ -114,8 +114,9 @@ a { color: var(--vihrea-tumma); text-underline-offset: 2px; }
 }
 .pilleri:hover { border-color: var(--vihrea); }
 select.pilleri { padding-right: 38px; max-width: min(100%, 15em); }
-button.pilleri { display: inline-flex; align-items: center; gap: 8px; padding-left: 14px; }
-button.pilleri::before {
+button.pilleri { display: inline-flex; align-items: center; gap: 8px; }
+#sijainti, #tarkenna-nappi { padding-left: 14px; }
+#sijainti::before, #tarkenna-nappi::before {
   content: ""; flex: none; width: 18px; height: 18px;
   background: currentColor;
   -webkit-mask: var(--kuvake) center / contain no-repeat;
@@ -158,7 +159,13 @@ button.pilleri::before {
 /* Ennen ensimmäistä hakua tilarivi on tyhjä: ei varata sille tilaa. */
 .tila:empty { margin: 0; min-height: 0; }
 .tila .virhe { color: var(--puna); background: var(--puna-vaalea); border-radius: 12px; padding: 12px 16px; }
-.tila .virhe ul { margin: 6px 0 0; padding-left: 20px; }
+.tila .ilmoitus { color: var(--muste); background: var(--pinta-2); border-radius: 12px; padding: 12px 16px; }
+/* Rajaus: liikaa pakkauksia tai ei osumaa, vahvuudet tai koot painikkeina */
+.rajaus { color: var(--muste); background: var(--pinta); border: 1px solid var(--viiva); border-radius: 16px; padding: 18px 20px 20px; }
+.rajaus h2 { margin: 0 0 4px; font-size: 1.15rem; line-height: 1.3; }
+.rajaus p { margin: 0; color: var(--muste-2); }
+.rajaus-valinnat { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+.rajaus-valinnat .pilleri { color: var(--muste); font-weight: 700; }
 .tila .haetaan { display: flex; align-items: center; gap: 12px; }
 .tila .haetaan::before {
   content: ""; flex: none; width: 18px; height: 18px;

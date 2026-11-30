@@ -199,6 +199,52 @@ def _package(p: laakehaku.Package) -> dict:
     return asdict(p)
 
 
+def _narrow(e: SearchError, name: str, mg: str | None, size: str | None) -> dict | None:
+    """Rajausehdotus käyttöliittymälle, kun pakkauksia on liikaa tai mikään ei täsmää.
+
+    Pakkauslistan sijaan käyttäjälle tarjotaan vahvuudet tai pakkauskoot valittaviksi:
+    kentta on hakuparametri, johon valittu arvo asetetaan, ja tyhjenna parametrit, jotka poistetaan.
+    """
+    if e.kind not in ("too_many", "no_match"):
+        return None
+    n = len(e.packages)
+    strengths = laakehaku.strength_options(e.packages)
+    sizes = laakehaku.size_options(e.packages)
+
+    def by_strength(title: str, text: str, clear: list[str]) -> dict:
+        return {"otsikko": title, "teksti": text, "kentta": "mg", "tyhjenna": clear,
+                "vaihtoehdot": [{"arvo": s, "nimi": s} for s in strengths]}
+
+    def by_size(title: str, text: str, clear: list[str]) -> dict:
+        return {"otsikko": title, "teksti": text, "kentta": "koko", "tyhjenna": clear,
+                "vaihtoehdot": [{"arvo": value, "nimi": label} for value, label in sizes]}
+
+    if e.kind == "no_match":
+        if mg and size:
+            what = f"vahvuudella {mg} ja pakkauskoolla {size}"
+        else:
+            what = f"vahvuudella {mg}" if mg else f"pakkauskoolla {size}"
+        text = f"Haulla ”{name}” löytyy {n} pakkausta, mutta ei {what}."
+        if strengths:
+            return by_strength("Tätä vahvuutta tai kokoa ei löytynyt", text + " Valitse vahvuus:", ["koko"])
+        if sizes:
+            return by_size("Tätä vahvuutta tai kokoa ei löytynyt", text + " Valitse pakkauskoko:", ["mg"])
+        return {"otsikko": "Tätä vahvuutta tai kokoa ei löytynyt", "teksti": text + " Kokeile ilman tarkennuksia.",
+                "kentta": None, "tyhjenna": [], "vaihtoehdot": []}
+
+    if not mg and len(strengths) > 1:
+        return by_strength(
+            "Mikä vahvuus?",
+            f"Haulla ”{name}” löytyy {n} eri pakkausta. Valitse vahvuus.", [])
+    if not size and len(sizes) > 1:
+        start = f"Vahvuudella {mg}" if mg else f"Haulla ”{name}”"
+        return by_size("Mikä pakkauskoko?", f"{start} löytyy vielä {n} eri pakkausta. Valitse pakkauskoko.", [])
+    return {"otsikko": "Tarkenna lääkkeen nimeä",
+            "teksti": f"Haulla ”{name}” löytyy {n} eri pakkausta, eikä niin montaa voi hakea kerralla. "
+                      "Kirjoita valmisteen nimi tarkemmin.",
+            "kentta": None, "tyhjenna": [], "vaihtoehdot": []}
+
+
 def _pharmacy(p: laakehaku.Pharmacy) -> dict:
     return asdict(p)
 
@@ -242,6 +288,8 @@ def api_search():
         place = (request.args.get("paikka") or "").strip()
         city = (request.args.get("kaupunki") or "").strip() or None
         pharmacy = (request.args.get("apteekki") or "").strip() or None
+        if len(mg or "") > 30 or len(size or "") > 10:
+            raise _BadRequest("Liian pitkä vahvuus tai pakkauskoko.")
         if len(place) > 200 or len(city or "") > 100 or len(pharmacy or "") > 200:
             raise _BadRequest("Liian pitkä paikan nimi.")
         if pharmacy and not city:
@@ -298,7 +346,11 @@ def api_search():
             fetchers=_FETCHERS,
         )
     except SearchError as e:
-        return jsonify({"error": e.message, "packages": [_package(p) for p in e.packages]}), 404
+        body = {"error": e.message, "packages": [_package(p) for p in e.packages]}
+        narrow = _narrow(e, name, mg, size)
+        if narrow:
+            body["narrow"] = narrow
+        return jsonify(body), 404
     except Exception:
         app.logger.exception("search failed")
         return jsonify({"error": "Lääkehakupalvelu ei vastannut. Yritä hetken kuluttua uudelleen."}), 502

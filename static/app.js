@@ -165,6 +165,7 @@
     sijainti = coords;
     kaupunkiRivi.hidden = !!coords;
     sijaintiRivi.hidden = !coords;
+    apteekkiValinta.hidden = !!coords;
     sijaintiNappi.textContent = coords ? "Hae kaupungin mukaan" : "Käytä sijaintiani";
     sijaintiViesti.textContent = "";
     if (coords) { apteekkiValinta.value = ""; paivitaKaikkiValinta(); }
@@ -189,13 +190,22 @@
     }, { timeout: 10000, maximumAge: 300000 });
   });
 
+  // Tarkennukset: pilleri avaa ja sulkee paneelin.
+  var tarkennaNappi = document.getElementById("tarkenna-nappi");
+  var tarkennaPaneeli = document.getElementById("tarkenna");
+  function naytaTarkennus(auki) {
+    tarkennaPaneeli.hidden = !auki;
+    tarkennaNappi.setAttribute("aria-expanded", auki ? "true" : "false");
+  }
+  tarkennaNappi.addEventListener("click", function () { naytaTarkennus(tarkennaPaneeli.hidden); });
+
   function paivitaApteekit(valittu) {
     var haluttu = kaupunkiKentta.value.trim().toLowerCase();
     var nykyinen = valittu != null ? valittu : apteekkiValinta.value;
     apteekkiValinta.textContent = "";
     var kaikki = document.createElement("option");
     kaikki.value = "";
-    kaikki.textContent = "Kaikki kaupungin apteekit";
+    kaikki.textContent = "Kaikki apteekit";
     apteekkiValinta.appendChild(kaikki);
     if (!luettelo) { apteekkiValinta.value = nykyinen; return; }
     var omat = luettelo.pharmacies.filter(function (p) { return p.city.toLowerCase() === haluttu; });
@@ -205,7 +215,7 @@
       apteekkiValinta.appendChild(o);
     });
     if (haluttu && !omat.length) kaikki.textContent = "Ei apteekkeja tällä kaupungilla";
-    else kaikki.textContent = omat.length ? "Kaikki kaupungin apteekit (" + omat.length + ")" : "Kaikki kaupungin apteekit";
+    else kaikki.textContent = omat.length ? "Kaikki apteekit (" + omat.length + ")" : "Kaikki apteekit";
     apteekkiValinta.value = nykyinen;
     if (apteekkiValinta.value !== nykyinen) apteekkiValinta.value = "";
     paivitaKaikkiValinta();
@@ -245,7 +255,7 @@
       var km = params.get("km") || "10";
       var kmValinta = form.elements.km;
       if (!Array.prototype.some.call(kmValinta.options, function (o) { return o.value === km; })) {
-        var ko = document.createElement("option"); ko.value = km; ko.textContent = km + " km"; kmValinta.appendChild(ko);
+        var ko = document.createElement("option"); ko.value = km; ko.textContent = km + " km säteellä"; kmValinta.appendChild(ko);
       }
       kmValinta.value = km;
     } else asetaSijainti(null);
@@ -259,7 +269,7 @@
     form.elements.kaikki.checked = params.get("kaikki") === "1" || !!params.get("apteekki");
     paivitaKaikkiValinta();
     if (params.get("mg") || params.get("koko") || params.get("rinnakkaiset") === "0" || params.get("kaikki") === "1") {
-      document.getElementById("tarkenna").open = true;
+      naytaTarkennus(true);
     }
   }
 

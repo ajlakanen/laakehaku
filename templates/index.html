@@ -20,67 +20,51 @@
       Lääkehaku
     </a>
     <h1>Missä apteekissa lääkettä on juuri nyt?</h1>
-    <p class="ingressi">Kirjoita lääkkeen nimi ja valitse kaupunki. Näet apteekit, joiden hyllyssä sitä on.</p>
   </header>
 
   <form id="haku" class="haku" autocomplete="off">
-    <div class="kapseli">
+    <div class="palkki">
       <label class="piilo" for="nimi">Lääkkeen nimi</label>
       <input id="nimi" name="nimi" type="text" required placeholder="Lääkkeen nimi, esim. Burana" inputmode="search" enterkeyhint="search">
-      <button type="submit" id="hae" class="ensisijainen">Hae</button>
-    </div>
-
-    <div class="paikka">
-    <div class="rivi rivi-paikka" id="paikka-kaupunki">
-      <label class="kentta">
-        <span>Kaupunki</span>
-        <select name="kaupunki">
+      <div class="palkki-loppu">
+        <select name="kaupunki" id="paikka-kaupunki" aria-label="Kaupunki">
           <option value="Jyväskylä" selected>Jyväskylä</option>
         </select>
-      </label>
-      <label class="kentta">
-        <span>Apteekki</span>
-        <select name="apteekki">
-          <option value="">Kaikki kaupungin apteekit</option>
+        <select name="km" id="paikka-sijainti" aria-label="Säde omasta sijainnistasi" hidden>
+          <option value="2">2 km säteellä</option>
+          <option value="5">5 km säteellä</option>
+          <option value="10" selected>10 km säteellä</option>
+          <option value="20">20 km säteellä</option>
+          <option value="50">50 km säteellä</option>
         </select>
-      </label>
-    </div>
-    <div class="rivi rivi-paikka" id="paikka-sijainti" hidden>
-      <label class="kentta">
-        <span>Säde omasta sijainnistasi</span>
-        <select name="km">
-          <option value="2">2 km</option>
-          <option value="5">5 km</option>
-          <option value="10" selected>10 km</option>
-          <option value="20">20 km</option>
-          <option value="50">50 km</option>
-        </select>
-      </label>
-    </div>
-    <p class="sijainti-rivi">
-      <button type="button" id="sijainti" class="tekstinappi">Käytä sijaintiani</button>
-      <span id="sijainti-viesti" role="status"></span>
-    </p>
+        <button type="submit" id="hae" class="ensisijainen">Hae</button>
+      </div>
     </div>
 
-    <details id="tarkenna" class="tarkenna">
-      <summary>Tarkenna hakua</summary>
-      <div class="tarkenna-sisalto">
-        <div class="rivi">
-          <label class="kentta">
-            <span>Vahvuus (mg)</span>
-            <input name="mg" type="text" placeholder="esim. 400" inputmode="decimal">
-          </label>
-          <label class="kentta">
-            <span>Pakkauskoko (kpl)</span>
-            <input name="koko" type="text" placeholder="esim. 30" inputmode="numeric">
-          </label>
-        </div>
-        <p class="vihje">Vahvuus ja pakkauskoko nopeuttavat hakua.</p>
-        <label class="valinta"><input type="checkbox" name="rinnakkaiset" checked> Myös rinnakkaisvalmisteet</label>
-        <label class="valinta"><input type="checkbox" name="kaikki"> Näytä myös apteekit, joissa ei ole varastossa</label>
+    <div class="pillerit">
+      <select name="apteekki" class="pilleri" aria-label="Apteekki">
+        <option value="">Kaikki apteekit</option>
+      </select>
+      <button type="button" id="sijainti" class="pilleri">Käytä sijaintiani</button>
+      <button type="button" id="tarkenna-nappi" class="pilleri" aria-expanded="false" aria-controls="tarkenna">Tarkenna hakua</button>
+    </div>
+    <p id="sijainti-viesti" class="sijainti-viesti" role="status"></p>
+
+    <div id="tarkenna" class="tarkenna-sisalto" hidden>
+      <div class="rivi">
+        <label class="kentta">
+          <span>Vahvuus (mg)</span>
+          <input name="mg" type="text" placeholder="esim. 400" inputmode="decimal">
+        </label>
+        <label class="kentta">
+          <span>Pakkauskoko (kpl)</span>
+          <input name="koko" type="text" placeholder="esim. 30" inputmode="numeric">
+        </label>
       </div>
-    </details>
+      <p class="vihje">Vahvuus ja pakkauskoko nopeuttavat hakua.</p>
+      <label class="valinta"><input type="checkbox" name="rinnakkaiset" checked> Myös rinnakkaisvalmisteet</label>
+      <label class="valinta"><input type="checkbox" name="kaikki"> Näytä myös apteekit, joissa ei ole varastossa</label>
+    </div>
   </form>
 
   <section id="tila" class="tila" aria-live="polite"></section>

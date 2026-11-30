@@ -3,28 +3,48 @@
 Reitit:
   GET /              lomake ja tulokset (yksi sivu, tulokset haetaan /api/haku:sta)
   GET /api/haku      JSON-haku: nimi, mg, koko, kaupunki, apteekki, kaikki, rinnakkaiset
-                     (tai säteellä: paikka | lat+lng, km)
+                     (tai säteellä: lat+lng, km)
   GET /api/apteekit  kaikkien apteekkien nimi, kaupunki ja osoite (lomakkeen valintalistat)
+  GET /robots.txt    hakurobotit pois hauista
   GET /healthz       elossaolotarkistus
+
+Väärinkäytön ja ylikuorman esto (kaikki /api/-reiteillä):
+  - maarajaus Cloudflaren CF-IPCountry-otsakkeesta (LAAKEHAKU_ALLOWED_COUNTRIES, oletus FI)
+  - ilmeiset botit estetään User-Agentin perusteella (LAAKEHAKU_BLOCK_BOTS)
+  - hakuja enintään LAAKEHAKU_RATE_LIMIT_PER_MIN minuutissa per IP ja LAAKEHAKU_MAX_CONCURRENT yhtä aikaa
+  - lähteviä pyyntöjä Apteekkariliiton palveluun enintään LAAKEHAKU_UPSTREAM_PER_HOUR tunnissa
+  - paikannus (Nominatim) vain apteekkiluettelon kaupungeille, enintään yksi pyyntö sekunnissa
 """
 
 from __future__ import annotations
 
 import os
+import re
 import threading
 import time
-from collections import OrderedDict
+from collections import OrderedDict, deque
 from dataclasses import asdict
 
 from flask import Flask, jsonify, render_template, request
 
 import laakehaku
-from laakehaku import DEFAULT_LAT, DEFAULT_LNG, DEFAULT_RADIUS_KM, PlaceNotFound, SearchError
+from laakehaku import DEFAULT_LAT, DEFAULT_LNG, DEFAULT_RADIUS_KM, SearchError
 
 MAX_PACKAGES = int(os.environ.get("LAAKEHAKU_MAX_PACKAGES", "40"))
 MAX_RADIUS_KM = 200.0
 RATE_LIMIT_PER_MIN = int(os.environ.get("LAAKEHAKU_RATE_LIMIT_PER_MIN", "10"))
 MAX_CONCURRENT_SEARCHES = int(os.environ.get("LAAKEHAKU_MAX_CONCURRENT", "3"))
+UPSTREAM_PER_HOUR = int(os.environ.get("LAAKEHAKU_UPSTREAM_PER_HOUR", "2000"))
+# Sallitut maat (ISO-koodit pilkulla eroteltuna). Tyhjä = ei maarajausta.
+ALLOWED_COUNTRIES = {
+    c.strip().upper() for c in os.environ.get("LAAKEHAKU_ALLOWED_COUNTRIES", "FI").split(",") if c.strip()
+}
+BLOCK_BOTS = os.environ.get("LAAKEHAKU_BLOCK_BOTS", "1") not in ("0", "false", "")
+_BOT_UA = re.compile(
+    r"bot\b|crawl|spider|scrapy|python-requests|python-urllib|aiohttp|httpx|curl|wget|go-http-client|okhttp|java/|libwww",
+    re.IGNORECASE,
+)
+GEOCODE_MIN_INTERVAL = 1.0  # Nominatimin käyttöehto: enintään yksi pyyntö sekunnissa
 RESULT_CACHE_SECONDS = 90  # valmis vastaus
 STOCK_CACHE_SECONDS = 120  # yhden pakkauksen apteekkilista: apteekin vaihto samassa haussa on heti valmis
 PACKAGE_CACHE_SECONDS = 3600  # pakkausluettelot muuttuvat harvoin
@@ -85,17 +105,51 @@ def _cached(cache: _TTLCache, key, compute):
     return hit
 
 
+class _HourlyBudget:
+    """Liukuva tunti: montako pyyntöä lähdepalveluun on lähtenyt, ja onko katto täynnä."""
+
+    def __init__(self, per_hour: int):
+        self.per_hour = per_hour
+        self._sent: deque[float] = deque()
+        self._lock = threading.Lock()
+
+    def _prune(self, now: float) -> None:
+        while self._sent and now - self._sent[0] > 3600:
+            self._sent.popleft()
+
+    def spend(self) -> None:
+        now = time.monotonic()
+        with self._lock:
+            self._prune(now)
+            self._sent.append(now)
+
+    def exhausted(self) -> bool:
+        now = time.monotonic()
+        with self._lock:
+            self._prune(now)
+            return len(self._sent) >= self.per_hour
+
+
+_upstream_budget = _HourlyBudget(UPSTREAM_PER_HOUR)
+
+
+def _upstream(fetch, *args):
+    """Jokainen välimuistin ohi menevä pyyntö Apteekkariliiton palveluun kuluttaa tuntibudjettia."""
+    _upstream_budget.spend()
+    return fetch(_session, *args)
+
+
 def _get_search_results(session, query):
-    return _cached(_search_results_cache, query.casefold(), lambda: laakehaku.fetch_search_results(session, query))
+    return _cached(_search_results_cache, query.casefold(), lambda: _upstream(laakehaku.fetch_search_results, query))
 
 
 def _get_interchangeables(session, vnr):
-    return _cached(_interchangeables_cache, vnr, lambda: laakehaku.fetch_interchangeables(session, vnr))
+    return _cached(_interchangeables_cache, vnr, lambda: _upstream(laakehaku.fetch_interchangeables, vnr))
 
 
 def _get_pharmacies(session, vnr, lat, lng):
     key = (vnr, round(lat, 4), round(lng, 4))
-    return _cached(_stock_cache, key, lambda: laakehaku.fetch_pharmacies(session, vnr, lat, lng))
+    return _cached(_stock_cache, key, lambda: _upstream(laakehaku.fetch_pharmacies, vnr, lat, lng))
 
 
 _FETCHERS = (_get_search_results, _get_interchangeables, _get_pharmacies)
@@ -106,6 +160,8 @@ def _clear_caches():
         with c._lock:
             c._data.clear()
     _rate_limiter._hits.clear()
+    _upstream_budget._sent.clear()
+    _geocode_state["last"] = 0.0
 
 
 def _directory() -> dict:
@@ -120,7 +176,7 @@ def _directory() -> dict:
         found = _get_search_results(_session, DIRECTORY_QUERY)
         if not found:
             raise RuntimeError("apteekkiluetteloa ei saatu: hakusana ei tuottanut pakkauksia")
-        pharmacies = laakehaku.fetch_pharmacies(_session, found[0].vnr, DEFAULT_LAT, DEFAULT_LNG)
+        pharmacies = _upstream(laakehaku.fetch_pharmacies, found[0].vnr, DEFAULT_LAT, DEFAULT_LNG)
         entries = sorted(
             ({"name": p.name, "city": laakehaku.city_of(p), "address": p.address} for p in pharmacies),
             key=lambda e: (e["city"].casefold(), e["name"].casefold()),
@@ -162,13 +218,41 @@ def _client_ip() -> str:
     return request.headers.get("CF-Connecting-IP") or request.remote_addr or "?"
 
 
+_geocode_lock = threading.Lock()
+_geocode_state = {"last": 0.0}
+
+
 def _geocode(place: str) -> tuple[float, float, str]:
+    """Paikantaa kaupungin Nominatimista. Kutsutaan vain apteekkiluettelon kaupungeille, yksi kerrallaan."""
     key = place.strip().casefold()
     hit = _geocode_cache.get(key)
-    if hit is None:
-        hit = laakehaku.geocode(_session, place)
-        _geocode_cache.put(key, hit)
+    if hit is not None:
+        return hit
+    with _geocode_lock:
+        hit = _geocode_cache.get(key)
+        if hit is None:
+            wait = GEOCODE_MIN_INTERVAL - (time.monotonic() - _geocode_state["last"])
+            if _geocode_state["last"] and wait > 0:
+                time.sleep(wait)
+            try:
+                hit = laakehaku.geocode(_session, place)
+            finally:
+                _geocode_state["last"] = time.monotonic()
+            _geocode_cache.put(key, hit)
     return hit
+
+
+def _known_city(city: str) -> tuple[bool, str]:
+    """(onko kaupunki apteekkiluettelossa, luettelon kirjoitusasu). Jos luetteloa ei saada, ei tiedetä: (False, '')."""
+    try:
+        cities = _directory()["cities"]
+    except Exception:
+        app.logger.warning("directory unavailable, city %r not verified", city)
+        return False, ""
+    for known in cities:
+        if known.casefold() == city.casefold():
+            return True, known
+    return False, city
 
 
 def _float(name: str, default: float | None, lo: float | None = None, hi: float | None = None) -> float | None:
@@ -258,6 +342,30 @@ def index():
     )
 
 
+@app.before_request
+def _guard_api():
+    """Maarajaus ja bottien esto hakurajapinnalle. Sivu itse ja /healthz ovat aina auki."""
+    if not request.path.startswith("/api/"):
+        return None
+    # Cloudflare asettaa CF-IPCountryn itse eikä päästä asiakkaan omaa arvoa läpi. Ilman Cloudflarea
+    # (lähiverkkokokeilu) otsaketta ei ole, eikä rajausta silloin tehdä.
+    country = (request.headers.get("CF-IPCountry") or "").upper()
+    if ALLOWED_COUNTRIES and country and country not in ALLOWED_COUNTRIES:
+        return jsonify({"error": "Lääkehaku toimii vain Suomesta."}), 403
+    if BLOCK_BOTS:
+        agent = request.headers.get("User-Agent") or ""
+        if not agent or _BOT_UA.search(agent):
+            return jsonify({"error": "Automaattiset haut on estetty."}), 403
+    return None
+
+
+@app.get("/robots.txt")
+def robots():
+    # Hakulinkit (?nimi=...) käynnistävät haun, joten robotit pidetään poissa niistä ja rajapinnasta.
+    body = "User-agent: *\nDisallow: /api/\nDisallow: /*?\n"
+    return body, 200, {"Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=86400"}
+
+
 @app.get("/healthz")
 def healthz():
     return {"ok": True}
@@ -285,12 +393,11 @@ def api_search():
             raise _BadRequest("Liian pitkä hakusana.")
         mg = (request.args.get("mg") or "").strip() or None
         size = (request.args.get("koko") or "").strip() or None
-        place = (request.args.get("paikka") or "").strip()
         city = (request.args.get("kaupunki") or "").strip() or None
         pharmacy = (request.args.get("apteekki") or "").strip() or None
         if len(mg or "") > 30 or len(size or "") > 10:
             raise _BadRequest("Liian pitkä vahvuus tai pakkauskoko.")
-        if len(place) > 200 or len(city or "") > 100 or len(pharmacy or "") > 200:
+        if len(city or "") > 100 or len(pharmacy or "") > 200:
             raise _BadRequest("Liian pitkä paikan nimi.")
         if pharmacy and not city:
             raise _BadRequest("Apteekin valinta vaatii kaupungin.")
@@ -305,27 +412,23 @@ def api_search():
     if not _rate_limiter.allow(_client_ip()):
         return jsonify({"error": "Liian monta hakua lyhyessä ajassa. Odota hetki ja yritä uudelleen."}), 429
 
-    place_name = None
-    try:
-        if city:
-            # Etäisyydet lasketaan kaupungin keskustasta; jos paikannus ei onnistu, rajaus toimii silti.
+    if city:
+        # Paikannetaan vain apteekkiluettelon kaupunkeja: vapaa teksti ei koskaan päädy Nominatimiin.
+        # Etäisyydet lasketaan kaupungin keskustasta; jos paikannus ei onnistu, rajaus toimii silti.
+        lat, lng = DEFAULT_LAT, DEFAULT_LNG
+        known, canonical = _known_city(city)
+        if not known and canonical:
+            return jsonify({"error": f"Kaupungista '{city}' ei löytynyt yhtään apteekkia."}), 404
+        if known:
             try:
-                lat, lng, _ = _geocode(city)
+                lat, lng, _ = _geocode(canonical)
             except Exception:
-                app.logger.warning("geocode failed for city %r, using default centre", city)
-                lat, lng = DEFAULT_LAT, DEFAULT_LNG
-            place_name = f"{pharmacy}, {city}" if pharmacy else f"{city}, kaikki apteekit"
-        elif place:
-            lat, lng, place_name = _geocode(place)
-        elif lat is None or lng is None:
-            lat, lng, place_name = DEFAULT_LAT, DEFAULT_LNG, "Jyväskylän keskusta"
-        else:
-            place_name = "Oma sijaintisi"
-    except PlaceNotFound:
-        return jsonify({"error": f"Paikkaa '{place}' ei löytynyt."}), 404
-    except Exception:
-        app.logger.exception("geocode failed")
-        return jsonify({"error": "Paikannuspalvelu ei vastaa. Yritä hetken kuluttua uudelleen."}), 502
+                app.logger.warning("geocode failed for city %r, using default centre", canonical)
+        place_name = f"{pharmacy}, {city}" if pharmacy else f"{city}, kaikki apteekit"
+    elif lat is None or lng is None:
+        lat, lng, place_name = DEFAULT_LAT, DEFAULT_LNG, "Jyväskylän keskusta"
+    else:
+        place_name = "Oma sijaintisi"
 
     key = (name.casefold(), mg, size, round(lat, 4), round(lng, 4), radius, show_all, interchangeables,
            (city or "").casefold(), (pharmacy or "").casefold())
@@ -333,6 +436,9 @@ def api_search():
     if cached is not None:
         return jsonify(cached)
 
+    if _upstream_budget.exhausted():
+        app.logger.warning("upstream budget exhausted (%d/h)", UPSTREAM_PER_HOUR)
+        return jsonify({"error": "Lääkehaussa on juuri nyt poikkeuksellisen paljon hakuja. Yritä hetken kuluttua uudelleen."}), 503
     if not _search_slots.acquire(timeout=20):
         return jsonify({"error": "Palvelu on ruuhkautunut. Yritä hetken kuluttua uudelleen."}), 503
     try:

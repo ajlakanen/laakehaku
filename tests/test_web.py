@@ -81,39 +81,57 @@ def test_too_many_packages_with_strength_offers_sizes(monkeypatch):
     assert narrow["vaihtoehdot"][0] == {"arvo": "1", "nimi": "1 fol"}
 
 
-def test_paikka_is_geocoded_and_cached(monkeypatch):
+def test_only_directory_cities_are_geocoded(monkeypatch):
     calls = []
 
     def fake_geocode(s, place):
         calls.append(place)
-        return 60.17, 24.94, "Helsinki, Uusimaa, Suomi"
+        return 62.24, 25.75, "Jyväskylä"
 
-    seen = {}
-
-    def fake_fetch(s, vnr, lat, lng):
-        seen["coords"] = (lat, lng)
-        return [ph("A", "Kyllä")]
-
-    c = _setup(monkeypatch, [Package("X 10 mg 30 fol (Y)", "000001", "R")], {})
-    monkeypatch.setattr(laakehaku, "fetch_pharmacies", fake_fetch)
+    c = _setup(monkeypatch, [Package("X 10 mg 30 fol (Y)", "000001", "R")], {"000001": [_jkl("A", "Kyllä")]})
     monkeypatch.setattr(laakehaku, "geocode", fake_geocode)
-    data = c.get("/api/haku?nimi=x&paikka=Helsinki").get_json()
-    assert seen["coords"] == (60.17, 24.94)
-    assert data["location"]["name"].startswith("Helsinki")
-    c.get("/api/haku?nimi=x&paikka=helsinki&km=30")
-    assert calls == ["Helsinki"]
+    # Vapaa teksti ei päädy paikannukseen: tuntematon kaupunki hylätään luettelon perusteella.
+    assert c.get("/api/haku?nimi=x&kaupunki=1600 Pennsylvania Avenue").status_code == 404
+    # Vanha vapaan paikan parametri ei tee enää mitään.
+    assert c.get("/api/haku?nimi=x&paikka=Helsinki").get_json()["location"]["name"] == "Jyväskylän keskusta"
+    assert calls == []
+    # Luettelon kaupunki paikannetaan luettelon kirjoitusasulla ja vain kerran.
+    assert c.get("/api/haku?nimi=x&kaupunki=jyväskylä").status_code == 200
+    assert c.get("/api/haku?nimi=y&kaupunki=JYVÄSKYLÄ").status_code == 200
+    assert calls == ["Jyväskylä"]
 
 
-def test_unknown_place_is_404(monkeypatch):
-    c = _setup(monkeypatch, [Package("X 10 mg 30 fol (Y)", "000001", "R")], {})
+def test_country_limit_applies_only_when_cloudflare_tells_the_country(monkeypatch):
+    c = _setup(monkeypatch, [Package("X 10 mg 30 fol (Y)", "000001", "R")], {"000001": [ph("A", "Kyllä")]})
+    assert c.get("/api/haku?nimi=x", headers={"CF-IPCountry": "FI"}).status_code == 200
+    r = c.get("/api/haku?nimi=x", headers={"CF-IPCountry": "US"})
+    assert r.status_code == 403 and "Suomesta" in r.get_json()["error"]
+    assert c.get("/api/apteekit", headers={"CF-IPCountry": "US"}).status_code == 403
+    assert c.get("/api/haku?nimi=x").status_code == 200  # lähiverkko: ei otsaketta
+    assert c.get("/", headers={"CF-IPCountry": "US"}).status_code == 200
 
-    def boom(s, place):
-        raise laakehaku.PlaceNotFound(place)
 
-    monkeypatch.setattr(laakehaku, "geocode", boom)
-    r = c.get("/api/haku?nimi=x&paikka=eiolemassa")
-    assert r.status_code == 404
-    assert "eiolemassa" in r.get_json()["error"]
+def test_obvious_bots_are_blocked_from_api(monkeypatch):
+    c = _setup(monkeypatch, [Package("X 10 mg 30 fol (Y)", "000001", "R")], {"000001": [ph("A", "Kyllä")]})
+    for agent in ("curl/8.5.0", "python-requests/2.32", "Mozilla/5.0 (compatible; Googlebot/2.1)", ""):
+        assert c.get("/api/haku?nimi=x", headers={"User-Agent": agent}).status_code == 403
+    browser = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+    assert c.get("/api/haku?nimi=x", headers={"User-Agent": browser}).status_code == 200
+
+
+def test_robots_txt_keeps_crawlers_out_of_searches():
+    r = web.app.test_client().get("/robots.txt")
+    assert r.status_code == 200 and r.mimetype == "text/plain"
+    assert "Disallow: /api/" in r.get_data(as_text=True)
+
+
+def test_hourly_upstream_budget_stops_new_searches(monkeypatch):
+    c = _setup(monkeypatch, [Package("X 10 mg 30 fol (Y)", "000001", "R")], {"000001": [ph("A", "Kyllä")]})
+    monkeypatch.setattr(web._upstream_budget, "per_hour", 2)
+    assert c.get("/api/haku?nimi=x").status_code == 200  # kaksi pyyntöä: pakkaukset ja apteekit
+    assert c.get("/api/haku?nimi=x").status_code == 200  # välimuistista, ei kuluta budjettia
+    r = c.get("/api/haku?nimi=y")
+    assert r.status_code == 503 and "paljon hakuja" in r.get_json()["error"]
 
 
 def test_results_are_cached_briefly(monkeypatch):
@@ -197,6 +215,8 @@ def test_changing_pharmacy_reuses_fetched_stock(monkeypatch):
     c = _setup(monkeypatch, [Package("X 10 mg 30 fol (Y)", "000001", "R")], {})
     monkeypatch.setattr(laakehaku, "fetch_pharmacies", fake_fetch)
     monkeypatch.setattr(laakehaku, "geocode", lambda s, place: (62.24, 25.75, "Jyväskylä"))
+    web._directory()  # kaupungin tarkistus hakee apteekkiluettelon kerran vuorokaudessa
+    n["calls"] = 0
     assert c.get("/api/haku?nimi=x&kaupunki=Jyväskylä").status_code == 200
     assert c.get("/api/haku?nimi=x&kaupunki=Jyväskylä&apteekki=B").status_code == 200
     assert c.get("/api/haku?nimi=x&kaupunki=Jyväskylä&kaikki=1").status_code == 200

@@ -1,71 +1,81 @@
-# laakehaku
+# Lääkehaku
 
-Näyttää, missä apteekeissa lääke on juuri nyt varastossa. Tieto haetaan Apteekkariliiton
-lääkehakupalvelusta (sama lähde kuin apteekki.fi:n lääkehaussa). Kaksi käyttöliittymää samalle
-hakulogiikalle (`laakehaku.py`):
+**Missä apteekissa lääkettäsi on juuri nyt?**
 
-- **Verkkosivu** https://laakehaku.ajdev.fi (`web.py`, Flask). Lääke, vahvuus ja pakkauskoko,
-  sitten kaupunki ja halutessa yksi sen apteekeista. Ilman apteekkivalintaa näytetään kaikki
-  kaupungin apteekit.
-- **Komentorivi** (`laake ...`), alla.
+Kirjoita lääkkeen nimi ja valitse kaupunki. Lääkehaku näyttää heti, missä apteekeissa lääkettä
+on hyllyssä, ovatko ne auki ja miten niihin pääsee.
 
-## Verkkosivu
+### 👉 Kokeile: [laakehaku.ajdev.fi](https://laakehaku.ajdev.fi)
 
-    GET /                 lomake ja tulokset
-    GET /api/haku         JSON: nimi, mg, koko, kaupunki, apteekki, kaikki=1, rinnakkaiset=0
-                          (tai säteellä: paikka tai lat+lng, km)
-    GET /api/apteekit     kaikki apteekit (nimi, kaupunki, osoite) lomakkeen valintalistoihin
-    GET /healthz
+Ei kirjautumista, ei asennusta, ei mainoksia. Toimii puhelimella ja tietokoneella.
 
-"Kaupunki" on osoitteen postitoimipaikka (esim. Palokka ja Vaajakoski ovat omia kaupunkejaan,
-eivät Jyväskylän alla). Etäisyydet lasketaan kaupungin keskustasta. Kun yksi apteekki on valittu,
-sen tilanne näytetään jokaiselle pakkaukselle (Kyllä / Ei / Ei tietoa).
+## Mihin tätä tarvitaan?
 
-Paikallinen ajo ilman Dockeria: `pip install -r requirements.txt && python web.py`
-(http://127.0.0.1:8000). Tuotantokuva: `Dockerfile` (gunicorn), testit `docker build --target test .`.
-Esimerkki Docker Compose -pystytyksestä on hakemistossa `deploy/`; käytön rajat (hakuja per IP,
-maarajaus, bottien esto) asetetaan ympäristömuuttujilla, jotka on lueteltu tiedostossa
-`deploy/.env.example`.
+Lääkkeissä on jatkuvasti saatavuuskatkoja. Jos omaa lääkettä ei löydy lähiapteekista, edessä on
+helposti soittokierros tai turha ajomatka. Lääkehaku tarkistaa koko kaupungin apteekit yhdellä
+haulla, joten tiedät jo kotona, minne kannattaa lähteä.
 
-## Komentorivi
+## Näin haet
 
-    laake burana 400 30            # nimi, vahvuus (mg), pakkauskoko
-    laake burana 400               # pelkkä vahvuus
-    laake ozempic 1 --km 50        # laajempi hakusäde
-    laake burana 400 -p palokka    # toinen sijainti paikannimellä
-    laake burana 400 30 --kaikki   # näytä myös apteekit, joissa EI ole varastossa
-    laake burana 400 30 --ei-rinnakkaisia   # vain nimetty valmiste, ei rinnakkaisvalmisteita
-    laake burana 400 30 --kaupunki Jyväskylä                              # kaupungin kaikki apteekit
-    laake burana 400 30 --kaupunki Jyväskylä --apteekki "Kuokkalan apteekki"   # yksi apteekki
+1. **Kirjoita lääkkeen nimi**, esimerkiksi *Burana*.
+2. **Valitse kaupunki**, tai paina *Käytä sijaintiani*, niin haku tehdään lähialueeltasi
+   valitsemallasi säteellä (2–50 km).
+3. **Paina Hae.**
 
-Oletussijainti on Jyväskylän keskusta ja hakusäde 15 km. Sijainnin voi antaa
-paikan nimenä tai osoitteena (`-p palokka`, `-p "Kauppakatu 1, Jyväskylä"`,
-`-p helsinki`) tai koordinaatteina (`--lat 62.24 --lng 25.75`). Paikannimi
-muutetaan koordinaateiksi OpenStreetMapin Nominatim-palvelulla.
+Jos lääkkeestä on monta vahvuutta tai pakkauskokoa, voit rajata hakua yhdellä painalluksella.
+Kohdasta *Tarkenna hakua* voit myös antaa vahvuuden ja pakkauskoon itse, jolloin haku nopeutuu.
 
-Pelkällä nimellä haetaan kaikki pakkaukset. Vahvuus ja pakkauskoko nopeuttavat
-hakua, koska jokainen pakkaus on oma pyyntönsä palveluun.
+## Mitä tuloksista näkee
 
-Oletuksena näytetään vain apteekit, joissa tuote on varastossa, ja pakkaukset,
-joita ei ole missään, listataan yhdellä rivillä lopussa. Valitsin `--kaikki`
-näyttää jokaisen apteekin hakusäteellä (Kyllä / Ei / Ei tietoa).
+Jokaisesta apteekista, jossa lääkettä on:
 
-Tulosteessa on rivi per apteekki: varastossa, etäisyys, nimi, auki nyt /
-sulkeutuu / suljettu, tämän päivän aukioloaika, puhelin ja osoite.
+- **onko apteekki auki juuri nyt** ja tämän päivän aukioloaika
+- **osoite ja etäisyys**: osoitetta painamalla aukeaa kartta
+- **puhelinnumero**: puhelimella painallus soittaa suoraan apteekkiin
 
-Varastotieto on apteekkien itse ilmoittamaa ja voi olla hetken vanhaa, joten
-varmista saatavuus apteekista ennen kuin lähdet hakemaan.
+Lisäksi:
 
-## Asennus
+- **Rinnakkaisvalmisteet ovat mukana.** Jos hakemaasi merkkiä ei löydy, näet samalla, missä on
+  vastaavaa vaihtokelpoista valmistetta. Tämän voi kytkeä pois.
+- **Voit katsoa yhtä tiettyä apteekkia.** Valitse oma apteekkisi, niin näet sen tilanteen
+  jokaisesta pakkauksesta.
+- **Haun voi jakaa.** Haku tallentuu sivun osoitteeseen, joten voit lähettää linkin läheiselle
+  tai tallentaa sen kirjanmerkiksi.
+- **Jos lääkettä ei ole missään**, se sanotaan selvästi, ja voit laajentaa hakua toiseen
+  kaupunkiin tai isommalle säteelle.
 
-    python -m pip install requests beautifulsoup4 lxml
+## Hyvä tietää
 
-`laake.bat` on tässä kansiossa. Jotta komento `laake` toimii joka kansiosta,
-lisää tämä kansio PATH-ympäristömuuttujaan tai aja `laake.bat` koko polullaan.
+- Varastotiedot tulevat Apteekkariliiton lääkehakupalvelusta, samasta lähteestä kuin
+  [apteekki.fi](https://www.apteekki.fi):n lääkehaussa. Apteekit ilmoittavat tiedot itse, ja ne
+  voivat olla hetken vanhoja. **Varmista saatavuus soittamalla apteekkiin ennen kuin lähdet
+  matkaan.**
+- Kaupunki tarkoittaa apteekin osoitteen postitoimipaikkaa. Esimerkiksi Palokan ja Vaajakosken
+  apteekit löytyvät omilla nimillään, eivät Jyväskylän alta.
+- Lääkehaku on itsenäinen projekti, ei Apteekkariliiton tai minkään apteekin palvelu.
 
-## Testit
+## Komentorivillä
 
-    python -m pip install -r requirements.txt -r requirements-dev.txt
-    python -m pytest
+Saman haun voi tehdä myös päätteessä:
 
-Tai ilman paikallista Pythonia: `docker build --target test .`
+    python -m pip install -r requirements.txt
+
+    python laakehaku.py burana 400 30                         # nimi, vahvuus, pakkauskoko
+    python laakehaku.py burana 400 -p palokka                 # haku Palokan ympäristöstä
+    python laakehaku.py ozempic 1 --km 50                     # laajempi hakusäde
+    python laakehaku.py burana 400 30 --kaupunki Jyväskylä    # kaupungin kaikki apteekit
+
+Oletuksena haetaan 15 km:n säteeltä Jyväskylän keskustasta. Kaikki valitsimet näet komennolla
+`python laakehaku.py --help`. Windowsissa mukana on `laake.bat`, jolla saman voi kirjoittaa
+lyhyemmin: `laake burana 400 30`.
+
+## Oma asennus
+
+Haluatko pyörittää palvelua itse tai kehittää sitä?
+
+    pip install -r requirements.txt
+    python web.py                      # http://127.0.0.1:8000
+
+Docker Compose -pystytys on hakemistossa `deploy/`, ja asetukset on selitetty tiedostossa
+`deploy/.env.example`. Testit ajetaan komennolla `python -m pytest` (vaatii lisäksi
+`requirements-dev.txt`:n paketit) tai ilman paikallista Pythonia: `docker build --target test .`

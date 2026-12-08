@@ -51,11 +51,16 @@
     </div>
 
     <div class="pillerit">
-      <select name="apteekki" class="pilleri" aria-label="Apteekki">
-        <option value="">Kaikki apteekit</option>
-      </select>
-      <button type="button" id="sijainti" class="pilleri">Käytä sijaintiani</button>
-      <button type="button" id="tarkenna-nappi" class="pilleri" aria-expanded="false" aria-controls="tarkenna">Tarkenna hakua</button>
+      <label class="pilleri kytkin" title="Hae myös vaihtokelpoiset valmisteet muilta valmistajilta">
+        <input type="checkbox" name="rinnakkaiset"> Myös rinnakkaisvalmisteet
+      </label>
+      <div class="pilleriryhma">
+        <select name="apteekki" class="pilleri" aria-label="Apteekki">
+          <option value="">Kaikki apteekit</option>
+        </select>
+        <button type="button" id="sijainti" class="pilleri kuvake" aria-pressed="false" aria-label="Käytä sijaintiani" title="Käytä sijaintiani"></button>
+        <button type="button" id="tarkenna-nappi" class="pilleri kuvake" aria-expanded="false" aria-controls="tarkenna" aria-label="Tarkenna hakua" title="Tarkenna hakua"></button>
+      </div>
     </div>
     <p id="sijainti-viesti" class="sijainti-viesti" role="status"></p>
 
@@ -71,7 +76,6 @@
         </label>
       </div>
       <p class="vihje">Vahvuus ja pakkauskoko nopeuttavat hakua.</p>
-      <label class="valinta"><input type="checkbox" name="rinnakkaiset" checked> Myös rinnakkaisvalmisteet</label>
       <label class="valinta"><input type="checkbox" name="kaikki"> Näytä myös apteekit, joissa ei ole varastossa</label>
     </div>
   </form>

@@ -45,6 +45,27 @@ def test_kaikki_shows_every_row(monkeypatch):
     assert data["not_in_stock"] == []
 
 
+def test_interchangeables_are_opt_in(monkeypatch):
+    packages = [Package("X 10 mg 30 fol (Y)", "000001", "R")]
+    alt = Package("Z 10 mg 30 fol (W)", "000009", "R")
+    c = _setup(monkeypatch, packages, {"000001": [ph("A", "Kyllä")], "000009": [ph("B", "Kyllä")]})
+    monkeypatch.setattr(laakehaku, "fetch_interchangeables", lambda s, vnr: [alt] if vnr == "000001" else [])
+
+    data = c.get("/api/haku?nimi=x").get_json()
+    assert data["query"]["rinnakkaiset"] is False
+    assert [r["package"]["vnr"] for r in data["results"]] == ["000001"]
+
+    data = c.get("/api/haku?nimi=x&rinnakkaiset=1").get_json()
+    assert data["query"]["rinnakkaiset"] is True
+    assert sorted(r["package"]["vnr"] for r in data["results"]) == ["000001", "000009"]
+
+
+def test_index_has_interchangeables_toggle_off_by_default():
+    html = web.app.test_client().get("/").get_data(as_text=True)
+    assert '<input type="checkbox" name="rinnakkaiset">' in html
+    assert 'aria-label="Käytä sijaintiani"' in html and 'aria-label="Tarkenna hakua"' in html
+
+
 def test_missing_name_is_400(monkeypatch):
     c = _setup(monkeypatch, [], {})
     assert c.get("/api/haku").status_code == 400

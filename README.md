@@ -36,8 +36,9 @@ Jokaisesta apteekista, jossa lääkettä on:
 
 Lisäksi:
 
-- **Rinnakkaisvalmisteet ovat mukana.** Jos hakemaasi merkkiä ei löydy, näet samalla, missä on
-  vastaavaa vaihtokelpoista valmistetta. Tämän voi kytkeä pois.
+- **Rinnakkaisvalmisteet saa mukaan yhdellä valinnalla.** Rastita hakukentän alta ”Myös
+  rinnakkaisvalmisteet”, niin näet samalla, missä on vastaavaa vaihtokelpoista valmistetta.
+  Oletuksena haetaan vain kirjoittamaasi valmistetta.
 - **Voit katsoa yhtä tiettyä apteekkia.** Valitse oma apteekkisi, niin näet sen tilanteen
   jokaisesta pakkauksesta.
 - **Haun voi jakaa.** Haku tallentuu sivun osoitteeseen, joten voit lähettää linkin läheiselle

@@ -95,6 +95,16 @@
       " ei ole juuri nyt hakemaasi lääkettä (" + haettu + ")."));
 
     var toimet = el("div", "eiole-toimet");
+    // Rinnakkaisvalmisteet ovat oletuksena pois: tässä kohdassa ne ovat luontevin seuraava askel.
+    if (!q.rinnakkaiset) {
+      var rinnakkaiset = el("button", "pilleri", "Hae myös rinnakkaisvalmisteet");
+      rinnakkaiset.type = "button";
+      rinnakkaiset.addEventListener("click", function () {
+        form.elements.rinnakkaiset.checked = true;
+        hae(lomakkeenParametrit(), true);
+      });
+      toimet.appendChild(rinnakkaiset);
+    }
     var naytaKaikki = el("button", "pilleri", "Näytä apteekit silti");
     naytaKaikki.type = "button";
     naytaKaikki.addEventListener("click", function () {
@@ -187,7 +197,7 @@
       var v = (fd.get(k) || "").toString().trim();
       if (v) params.set(k, v);
     });
-    if (!fd.get("rinnakkaiset")) params.set("rinnakkaiset", "0");
+    if (fd.get("rinnakkaiset")) params.set("rinnakkaiset", "1");
     if (kaikkiValinta.checked && !params.get("apteekki")) params.set("kaikki", "1");
     return params;
   }
@@ -417,7 +427,9 @@
     kaupunkiRivi.hidden = !!coords;
     sijaintiRivi.hidden = !coords;
     apteekkiValinta.hidden = !!coords;
-    sijaintiNappi.textContent = coords ? "Hae kaupungin mukaan" : "Käytä sijaintiani";
+    // Pelkkä kuvake: tila näkyy korostuksena, ja vihjeteksti kertoo, mitä painallus tekee.
+    sijaintiNappi.setAttribute("aria-pressed", coords ? "true" : "false");
+    sijaintiNappi.title = coords ? "Sijainti käytössä. Paina, niin haetaan taas kaupungin mukaan." : "Käytä sijaintiani";
     sijaintiViesti.textContent = "";
     if (coords) { apteekkiValinta.value = ""; paivitaKaikkiValinta(); }
   }
@@ -453,7 +465,6 @@
   function tyhjennaTarkennus() {
     form.elements.mg.value = "";
     form.elements.koko.value = "";
-    form.elements.rinnakkaiset.checked = true;
     kaikkiValinta.checked = false;
     paivitaKaikkiValinta();
   }
@@ -529,10 +540,10 @@
       var o = document.createElement("option"); o.value = params.get("apteekki"); o.textContent = params.get("apteekki");
       apteekkiValinta.appendChild(o); apteekkiValinta.value = params.get("apteekki");
     }
-    form.elements.rinnakkaiset.checked = params.get("rinnakkaiset") !== "0";
+    form.elements.rinnakkaiset.checked = params.get("rinnakkaiset") === "1";
     form.elements.kaikki.checked = params.get("kaikki") === "1" || !!params.get("apteekki");
     paivitaKaikkiValinta();
-    if (params.get("mg") || params.get("koko") || params.get("rinnakkaiset") === "0" || params.get("kaikki") === "1") {
+    if (params.get("mg") || params.get("koko") || params.get("kaikki") === "1") {
       naytaTarkennus(true);
     }
   }

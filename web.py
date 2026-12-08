@@ -460,7 +460,7 @@ def api_search():
         lng = _float("lng", None, -180, 180)
         radius = _float("km", DEFAULT_RADIUS_KM, 0.1, MAX_RADIUS_KM)
         show_all = _flag("kaikki", False)
-        interchangeables = _flag("rinnakkaiset", True)
+        interchangeables = _flag("rinnakkaiset", False)
     except _BadRequest as e:
         return jsonify({"error": str(e)}), 400
 

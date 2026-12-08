@@ -125,8 +125,11 @@ a { color: var(--vihrea-tumma); text-underline-offset: 2px; }
 
 [hidden] { display: none !important; }
 
-/* Palkin alla yksi rivi samanmuotoisia valintoja: apteekki, sijainti, tarkennus */
+/* Palkin alla yksi rivi samanmuotoisia valintoja: rinnakkaisvalmisteet, apteekki, sijainti, tarkennus */
 .pillerit { margin-top: 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+/* Apteekki ja kuvakkeet rivittyvät yhtenä: kuvake ei jää yksin omalle rivilleen. */
+.pilleriryhma { display: flex; gap: 10px; min-width: 0; max-width: 100%; }
+.pilleriryhma select.pilleri { flex: 0 1 auto; min-width: 0; max-width: 15em; }
 .pilleri {
   font: inherit; font-size: 0.95rem; font-weight: 500;
   color: var(--vihrea-tumma);
@@ -140,16 +143,22 @@ a { color: var(--vihrea-tumma); text-underline-offset: 2px; }
 .pilleri:hover { border-color: var(--vihrea); }
 select.pilleri { padding-right: 38px; max-width: min(100%, 15em); }
 button.pilleri { display: inline-flex; align-items: center; gap: 8px; }
-#sijainti, #tarkenna-nappi { padding-left: 14px; }
-#sijainti::before, #tarkenna-nappi::before {
-  content: ""; flex: none; width: 18px; height: 18px;
+/* Rinnakkaisvalmisteet: valintaruutu pillerin sisällä, valittuna koko pilleri korostuu. */
+.kytkin { display: inline-flex; align-items: center; gap: 9px; padding-left: 14px; user-select: none; -webkit-user-select: none; }
+.kytkin input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--vihrea); cursor: pointer; outline: 0; }
+.kytkin:has(input:checked) { background-color: var(--vihrea-vaalea); border-color: var(--vihrea); }
+.kytkin:has(input:focus-visible) { outline: 3px solid var(--vihrea); outline-offset: 2px; }
+/* Sijainti ja tarkennus: pelkkä kuvake, nimi tulee aria-labelista ja vihjetekstistä. */
+.pilleri.kuvake { flex: none; width: 44px; padding: 0; justify-content: center; }
+.pilleri.kuvake::before {
+  content: ""; flex: none; width: 20px; height: 20px;
   background: currentColor;
   -webkit-mask: var(--kuvake) center / contain no-repeat;
   mask: var(--kuvake) center / contain no-repeat;
 }
 #sijainti { --kuvake: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E"); }
 #tarkenna-nappi { --kuvake: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h10M18 7h2M4 17h2M10 17h10'/%3E%3Ccircle cx='16' cy='7' r='2'/%3E%3Ccircle cx='8' cy='17' r='2'/%3E%3C/svg%3E"); }
-.pilleri[aria-expanded="true"] { background-color: var(--vihrea-vaalea); border-color: var(--vihrea); }
+.pilleri[aria-expanded="true"], .pilleri[aria-pressed="true"] { background-color: var(--vihrea-vaalea); border-color: var(--vihrea); }
 .pilleri[disabled] { opacity: 0.6; cursor: progress; }
 .sijainti-viesti { margin: 10px 0 0; text-align: center; font-size: 0.9rem; color: var(--muste-2); }
 .sijainti-viesti:empty { margin: 0; }

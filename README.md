@@ -3,7 +3,7 @@
 **Missä apteekissa lääkettäsi on juuri nyt?**
 
 Kirjoita lääkkeen nimi ja valitse kaupunki. Lääkehaku näyttää heti, missä apteekeissa lääkettä
-on hyllyssä, ovatko ne auki ja miten niihin pääsee.
+on hyllyssä ja onko apteekki auki. 
 
 ### 👉 Kokeile: [laakehaku.ajdev.fi](https://laakehaku.ajdev.fi)
 

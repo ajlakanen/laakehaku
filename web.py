@@ -5,6 +5,7 @@ Reitit:
   GET /api/haku      JSON-haku: nimi, mg, koko, kaupunki, apteekki, kaikki, rinnakkaiset
                      (tai säteellä: lat+lng, km)
   GET /api/apteekit  kaikkien apteekkien nimi, kaupunki ja osoite (lomakkeen valintalistat)
+  GET /api/ehdotukset  nimen alulla alkavat kauppanimet hakukentän ehdotuslistaan: nimi
   GET /robots.txt    hakurobotit pois hauista
   GET /healthz       elossaolotarkistus
 
@@ -13,6 +14,8 @@ Väärinkäytön ja ylikuorman esto (kaikki /api/-reiteillä):
   - ilmeiset botit estetään User-Agentin perusteella (LAAKEHAKU_BLOCK_BOTS)
   - hakuja enintään LAAKEHAKU_RATE_LIMIT_PER_MIN minuutissa per IP ja LAAKEHAKU_MAX_CONCURRENT yhtä aikaa
   - lähteviä pyyntöjä Apteekkariliiton palveluun enintään LAAKEHAKU_UPSTREAM_PER_HOUR tunnissa
+  - ehdotuksilla omat rajansa, jotta kirjoittaminen ei kuluta hakujen kiintiöitä:
+    LAAKEHAKU_SUGGEST_PER_MIN minuutissa per IP ja LAAKEHAKU_SUGGEST_UPSTREAM_PER_HOUR lähtevää pyyntöä tunnissa
   - paikannus (Nominatim) vain apteekkiluettelon kaupungeille, enintään yksi pyyntö sekunnissa
 """
 
@@ -35,6 +38,13 @@ MAX_RADIUS_KM = 200.0
 RATE_LIMIT_PER_MIN = int(os.environ.get("LAAKEHAKU_RATE_LIMIT_PER_MIN", "10"))
 MAX_CONCURRENT_SEARCHES = int(os.environ.get("LAAKEHAKU_MAX_CONCURRENT", "3"))
 UPSTREAM_PER_HOUR = int(os.environ.get("LAAKEHAKU_UPSTREAM_PER_HOUR", "2000"))
+# Ehdotukset (hakukentän automaattitäydennys): omat rajat, erillään varsinaisista hauista.
+SUGGEST_PER_MIN = int(os.environ.get("LAAKEHAKU_SUGGEST_PER_MIN", "60"))
+SUGGEST_UPSTREAM_PER_HOUR = int(os.environ.get("LAAKEHAKU_SUGGEST_UPSTREAM_PER_HOUR", "600"))
+SUGGEST_CACHE_SECONDS = 24 * 3600  # kauppanimet muuttuvat harvoin
+SUGGEST_MAX = 100  # kahden kirjaimen aluilla nimiä on enimmillään noin sata: käytännössä lista on aina täydellinen
+SUGGEST_MIN_CHARS = 2
+SUGGEST_MAX_CHARS = 50
 # Sallitut maat (ISO-koodit pilkulla eroteltuna). Tyhjä = ei maarajausta.
 ALLOWED_COUNTRIES = {
     c.strip().upper() for c in os.environ.get("LAAKEHAKU_ALLOWED_COUNTRIES", "FI").split(",") if c.strip()
@@ -95,6 +105,7 @@ _directory_lock = threading.Lock()
 _search_results_cache = _TTLCache(ttl=PACKAGE_CACHE_SECONDS, maxsize=500)
 _interchangeables_cache = _TTLCache(ttl=PACKAGE_CACHE_SECONDS, maxsize=2000)
 _stock_cache = _TTLCache(ttl=STOCK_CACHE_SECONDS, maxsize=400)
+_suggest_cache = _TTLCache(ttl=SUGGEST_CACHE_SECONDS, maxsize=2000)
 
 
 def _cached(cache: _TTLCache, key, compute):
@@ -131,6 +142,7 @@ class _HourlyBudget:
 
 
 _upstream_budget = _HourlyBudget(UPSTREAM_PER_HOUR)
+_suggest_budget = _HourlyBudget(SUGGEST_UPSTREAM_PER_HOUR)
 
 
 def _upstream(fetch, *args):
@@ -156,11 +168,14 @@ _FETCHERS = (_get_search_results, _get_interchangeables, _get_pharmacies)
 
 
 def _clear_caches():
-    for c in (_geocode_cache, _result_cache, _directory_cache, _search_results_cache, _interchangeables_cache, _stock_cache):
+    for c in (_geocode_cache, _result_cache, _directory_cache, _search_results_cache, _interchangeables_cache,
+              _stock_cache, _suggest_cache):
         with c._lock:
             c._data.clear()
     _rate_limiter._hits.clear()
+    _suggest_limiter._hits.clear()
     _upstream_budget._sent.clear()
+    _suggest_budget._sent.clear()
     _geocode_state["last"] = 0.0
 
 
@@ -211,6 +226,7 @@ class _RateLimiter:
 
 
 _rate_limiter = _RateLimiter(RATE_LIMIT_PER_MIN)
+_suggest_limiter = _RateLimiter(SUGGEST_PER_MIN)
 
 
 def _client_ip() -> str:
@@ -378,6 +394,45 @@ def api_directory():
     except Exception:
         app.logger.exception("directory failed")
         return jsonify({"error": "Apteekkiluetteloa ei saatu lääkehakupalvelusta."}), 502
+    resp = jsonify(payload)
+    resp.headers["Cache-Control"] = "public, max-age=3600"
+    return resp
+
+
+def _no_suggestions():
+    """Tyhjä ehdotuslista, jota selain ei saa tallentaa: ehdotusten puuttuminen ei ole käyttäjälle virhe."""
+    resp = jsonify({"ehdotukset": [], "kaikki": False})
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@app.get("/api/ehdotukset")
+def api_suggest():
+    """Hakukentän ehdotukset: kauppanimet, jotka alkavat kirjoitetulla tekstillä.
+
+    kaikki = lista on täydellinen, jolloin selain voi suodattaa pidemmät alut itse ilman uutta pyyntöä.
+    """
+    prefix = " ".join((request.args.get("nimi") or "").split())
+    if not SUGGEST_MIN_CHARS <= len(prefix) <= SUGGEST_MAX_CHARS:
+        return _no_suggestions()
+    if not _suggest_limiter.allow(_client_ip()):
+        return jsonify({"error": "Liian monta pyyntöä lyhyessä ajassa."}), 429
+
+    key = prefix.casefold()
+    payload = _suggest_cache.get(key)
+    if payload is None:
+        if _suggest_budget.exhausted():
+            app.logger.warning("suggestion budget exhausted (%d/h)", SUGGEST_UPSTREAM_PER_HOUR)
+            return _no_suggestions()
+        _suggest_budget.spend()
+        try:
+            # Yksi ylimääräinen kertoo, jäikö nimiä listan ulkopuolelle.
+            names = laakehaku.fetch_suggestions(_session, prefix, SUGGEST_MAX + 1)
+        except Exception:
+            app.logger.warning("suggestions failed for %r", prefix, exc_info=True)
+            return _no_suggestions()
+        payload = {"ehdotukset": names[:SUGGEST_MAX], "kaikki": len(names) <= SUGGEST_MAX}
+        _suggest_cache.put(key, payload)
     resp = jsonify(payload)
     resp.headers["Cache-Control"] = "public, max-age=3600"
     return resp

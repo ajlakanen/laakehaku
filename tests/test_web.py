@@ -221,3 +221,95 @@ def test_changing_pharmacy_reuses_fetched_stock(monkeypatch):
     assert c.get("/api/haku?nimi=x&kaupunki=Jyväskylä&apteekki=B").status_code == 200
     assert c.get("/api/haku?nimi=x&kaupunki=Jyväskylä&kaikki=1").status_code == 200
     assert n["calls"] == 1
+
+
+def _suggest_setup(monkeypatch, names):
+    """Ehdotusreitin testiasiakas: lähdepalvelun kutsu korvataan ja kutsut kirjataan."""
+    calls = []
+
+    def fake_suggestions(session, prefix, count):
+        calls.append((prefix, count))
+        if isinstance(names, Exception):
+            raise names
+        return list(names)
+
+    monkeypatch.setattr(laakehaku, "fetch_suggestions", fake_suggestions)
+    web._clear_caches()
+    return web.app.test_client(), calls
+
+
+def test_suggestions_return_names_and_are_cached_case_insensitively(monkeypatch):
+    c, calls = _suggest_setup(monkeypatch, ["BURANA", "BURANA-C", "BURANAGEL"])
+    r = c.get("/api/ehdotukset?nimi=bur")
+    assert r.status_code == 200
+    assert r.get_json() == {"ehdotukset": ["BURANA", "BURANA-C", "BURANAGEL"], "kaikki": True}
+    assert "max-age=3600" in r.headers["Cache-Control"]
+    assert c.get("/api/ehdotukset?nimi=BUR").get_json()["ehdotukset"][0] == "BURANA"
+    assert c.get("/api/ehdotukset?nimi=%20Bur%20").status_code == 200
+    # Yksi kutsu lähdepalveluun; pyydetään yksi yli enimmäismäärän.
+    assert calls == [("bur", web.SUGGEST_MAX + 1)]
+
+
+def test_suggestions_need_two_to_fifty_characters(monkeypatch):
+    c, calls = _suggest_setup(monkeypatch, ["BURANA"])
+    for q in ("", "b", " b ", "x" * (web.SUGGEST_MAX_CHARS + 1)):
+        r = c.get("/api/ehdotukset", query_string={"nimi": q})
+        assert r.status_code == 200 and r.get_json() == {"ehdotukset": [], "kaikki": False}
+    assert calls == []
+
+
+def test_suggestions_are_cut_to_max_count_and_marked_incomplete(monkeypatch):
+    c, _ = _suggest_setup(monkeypatch, [f"PARA {i}" for i in range(web.SUGGEST_MAX + 1)])
+    data = c.get("/api/ehdotukset?nimi=para").get_json()
+    assert len(data["ehdotukset"]) == web.SUGGEST_MAX
+    assert data["kaikki"] is False
+
+
+def test_empty_suggestions_are_complete_and_cached(monkeypatch):
+    c, calls = _suggest_setup(monkeypatch, [])
+    assert c.get("/api/ehdotukset?nimi=urana").get_json() == {"ehdotukset": [], "kaikki": True}
+    c.get("/api/ehdotukset?nimi=urana")
+    assert len(calls) == 1
+
+
+def test_suggestion_rate_limit_is_separate_from_search_limit(monkeypatch):
+    c = _setup(monkeypatch, [Package("X 10 mg 30 fol (Y)", "000001", "R")], {"000001": [ph("A", "Kyllä")]})
+    monkeypatch.setattr(laakehaku, "fetch_suggestions", lambda s, prefix, count: ["XYLITOL"])
+    monkeypatch.setattr(web._suggest_limiter, "per_minute", 2)
+    monkeypatch.setattr(web._rate_limiter, "per_minute", 1)
+    assert c.get("/api/ehdotukset?nimi=xy").status_code == 200
+    assert c.get("/api/ehdotukset?nimi=xyl").status_code == 200
+    assert c.get("/api/ehdotukset?nimi=xyli").status_code == 429
+    # Kirjoittaminen ei kuluttanut hakujen kiintiötä, eikä haku ehdotusten.
+    assert c.get("/api/haku?nimi=x").status_code == 200
+    assert c.get("/api/haku?nimi=y").status_code == 429
+
+
+def test_suggestion_budget_is_separate_from_search_budget(monkeypatch):
+    c = _setup(monkeypatch, [Package("X 10 mg 30 fol (Y)", "000001", "R")], {"000001": [ph("A", "Kyllä")]})
+    monkeypatch.setattr(laakehaku, "fetch_suggestions", lambda s, prefix, count: ["XYLITOL"])
+    monkeypatch.setattr(web._suggest_budget, "per_hour", 1)
+    assert c.get("/api/ehdotukset?nimi=xy").get_json()["ehdotukset"] == ["XYLITOL"]
+    assert c.get("/api/ehdotukset?nimi=xy").get_json()["ehdotukset"] == ["XYLITOL"]  # välimuistista
+    r = c.get("/api/ehdotukset?nimi=xyl")
+    assert r.status_code == 200 and r.get_json()["ehdotukset"] == []
+    assert r.headers["Cache-Control"] == "no-store"
+    # Ehdotukset eivät syö hakujen tuntibudjettia.
+    assert len(web._upstream_budget._sent) == 0
+    assert c.get("/api/haku?nimi=x").status_code == 200
+
+
+def test_suggestion_failure_gives_empty_list_and_is_not_cached(monkeypatch):
+    c, calls = _suggest_setup(monkeypatch, RuntimeError("lähdepalvelu ei vastaa"))
+    r = c.get("/api/ehdotukset?nimi=bur")
+    assert r.status_code == 200 and r.get_json() == {"ehdotukset": [], "kaikki": False}
+    assert r.headers["Cache-Control"] == "no-store"
+    c.get("/api/ehdotukset?nimi=bur")
+    assert len(calls) == 2  # virhettä ei tallennettu: seuraava pyyntö yrittää uudelleen
+
+
+def test_suggestions_are_behind_country_and_bot_guards(monkeypatch):
+    c, calls = _suggest_setup(monkeypatch, ["BURANA"])
+    assert c.get("/api/ehdotukset?nimi=bur", headers={"CF-IPCountry": "US"}).status_code == 403
+    assert c.get("/api/ehdotukset?nimi=bur", headers={"User-Agent": "curl/8.5.0"}).status_code == 403
+    assert calls == []

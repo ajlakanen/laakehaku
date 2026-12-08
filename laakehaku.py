@@ -6,6 +6,7 @@ Tieto haetaan Apteekkariliiton lääkehakupalvelusta
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass
 
@@ -327,6 +328,18 @@ def fetch_interchangeables(session, vnr: str) -> list[Package]:
     r = session.get(f"{BASE}/LaakkeenTiedot.aspx", params={"DVnr": vnr}, timeout=30)
     r.raise_for_status()
     return parse_interchangeables(r.text)
+
+
+def fetch_suggestions(session, prefix: str, count: int = 10) -> list[str]:
+    """Kauppanimet, jotka alkavat annetulla tekstillä (lähdepalvelun oma täydennysrajapinta)."""
+    r = session.post(
+        f"{BASE}/Taydenna.asmx/Laakelista",
+        data=json.dumps({"prefixText": prefix, "count": count}),
+        headers={"Content-Type": "application/json; charset=utf-8"},
+        timeout=5,  # myöhässä tuleva ehdotus on hyödytön
+    )
+    r.raise_for_status()
+    return [str(name) for name in (r.json().get("d") or [])]
 
 
 class PlaceNotFound(Exception):

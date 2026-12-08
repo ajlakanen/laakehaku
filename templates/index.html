@@ -23,9 +23,12 @@
   </header>
 
   <form id="haku" class="haku" autocomplete="off">
+    <div class="haku-kentta">
     <div class="palkki">
       <label class="piilo" for="nimi">Lääkkeen nimi</label>
-      <input id="nimi" name="nimi" type="text" required placeholder="Lääkkeen nimi, esim. Burana" inputmode="search" enterkeyhint="search">
+      <input id="nimi" name="nimi" type="text" required maxlength="100" placeholder="Lääkkeen nimi, esim. Burana" inputmode="search" enterkeyhint="search"
+             role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ehdotukset"
+             autocapitalize="off" autocorrect="off" spellcheck="false">
       <div class="palkki-loppu">
         <select name="kaupunki" id="paikka-kaupunki" aria-label="Kaupunki">
           <option value="Jyväskylä" selected>Jyväskylä</option>
@@ -39,6 +42,12 @@
         </select>
         <button type="submit" id="hae" class="ensisijainen">Hae</button>
       </div>
+    </div>
+    <div id="ehdotus-laatikko" class="ehdotukset" hidden>
+      <ul id="ehdotukset" role="listbox" aria-label="Ehdotukset"></ul>
+      <p id="ehdotus-lisaa" class="ehdotus-lisaa" hidden>Nimiä on enemmän. Kirjoita lisää kirjaimia, niin lista tarkentuu.</p>
+    </div>
+    <p id="ehdotus-tila" class="piilo" role="status"></p>
     </div>
 
     <div class="pillerit">

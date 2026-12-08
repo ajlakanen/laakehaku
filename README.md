@@ -17,7 +17,8 @@ haulla, joten tiedät jo kotona, minne kannattaa lähteä.
 
 ## Näin haet
 
-1. **Kirjoita lääkkeen nimi**, esimerkiksi *Burana*.
+1. **Kirjoita lääkkeen nimi**, esimerkiksi *Burana*. Nimeä ei tarvitse muistaa kokonaan: kahden
+   kirjaimen jälkeen kentän alle tulee lista nimistä, jotka alkavat kirjoittamallasi tavalla.
 2. **Valitse kaupunki**, tai paina *Käytä sijaintiani*, niin haku tehdään lähialueeltasi
    valitsemallasi säteellä (2–50 km).
 3. **Paina Hae.**

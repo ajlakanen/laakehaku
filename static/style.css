@@ -98,6 +98,31 @@ a { color: var(--vihrea-tumma); text-underline-offset: 2px; }
 .ensisijainen:focus-visible { outline: 2px solid #fff; outline-offset: -6px; border-radius: 999px; }
 .ensisijainen[disabled] { opacity: 0.6; cursor: progress; }
 
+/* Ehdotuslista nimikentän alla. Palkki leikkaa sisältönsä, joten lista on sen sisar eikä lapsi.
+   Laatikko vierii, kun nimiä on enemmän kuin mahtuu näkyviin. */
+.haku-kentta { position: relative; }
+.palkki { scroll-margin-top: 12px; }
+.ehdotukset {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 10;
+  padding: 6px 0;
+  background: var(--pinta);
+  border: 1px solid var(--viiva);
+  border-radius: 20px;
+  box-shadow: 0 10px 28px rgba(29, 43, 39, 0.14);
+  max-height: min(400px, 60vh); overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ehdotukset ul { margin: 0; padding: 0; list-style: none; }
+.ehdotus-lisaa { margin: 0; padding: 10px 26px; font-size: 0.9rem; color: var(--muste-2); border-top: 1px solid var(--viiva); }
+/* Rivi on tavallinen lohko (ei flex), jotta välilyönti kirjoitetun alun ja lihavoidun lopun välissä säilyy. */
+.ehdotukset li {
+  padding: 10px 26px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.ehdotukset li b { font-weight: 700; }
+.ehdotukset li:hover, .ehdotukset li[aria-selected="true"] { background: var(--vihrea-vaalea); }
+
 [hidden] { display: none !important; }
 
 /* Palkin alla yksi rivi samanmuotoisia valintoja: apteekki, sijainti, tarkennus */
@@ -251,6 +276,7 @@ button.pilleri { display: inline-flex; align-items: center; gap: 8px; }
   /* Kapealla palkki jakautuu kahteen kerrokseen: nimi ylös, paikka ja Hae alle. */
   .palkki { border-radius: 28px; }
   .palkki input { padding-left: 20px; font-size: 1.05rem; min-height: 56px; }
+  .ehdotukset li, .ehdotus-lisaa { padding-left: 20px; padding-right: 20px; }
   .palkki-loppu { flex-basis: 100%; border-top: 1px solid var(--viiva); }
   .palkki select { border-left: 0; padding-left: 20px; min-height: 52px; }
   .ensisijainen { padding: 0 28px 0 24px; }

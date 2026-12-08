@@ -193,6 +193,7 @@
   }
 
   function hae(params, pushUrl) {
+    suljeEhdotukset();
     if (meneillaan) meneillaan.abort();
     var ctrl = new AbortController();
     meneillaan = ctrl;
@@ -225,6 +226,178 @@
     ev.preventDefault();
     hae(lomakkeenParametrit(), true);
   });
+
+  // Ehdotukset: kauppanimet, jotka alkavat kirjoitetulla tekstillä. Valinta täyttää kentän,
+  // mutta ei käynnistä hakua: kaupunki valitaan usein vasta nimen jälkeen, ja haku on hidas.
+  var nimiKentta = form.elements.nimi;
+  var palkki = form.querySelector(".palkki");
+  var ehdotusLaatikko = document.getElementById("ehdotus-laatikko"); // vierivä kehys: lista ja huomautus
+  var ehdotusLista = document.getElementById("ehdotukset");
+  var ehdotusLisaa = document.getElementById("ehdotus-lisaa");
+  var ehdotusTila = document.getElementById("ehdotus-tila");
+  var EHDOTUS_VIIVE = 200;
+  var EHDOTUS_MIN = 2;
+  var ehdotusMuisti = new Map(); // alku pienin kirjaimin -> { nimet, kaikki }; kaikki = lista on täydellinen
+  var ehdotusAjastin = null;
+  var ehdotusPyynto = null;
+  var aktiivinen = -1;
+
+  function siistiAlku(teksti) {
+    return teksti.trim().replace(/\s+/g, " ").toLowerCase();
+  }
+
+  // Jo haettu alku, tai lyhyemmän alun täydellinen lista suodatettuna: ei uutta pyyntöä.
+  function ehdotuksetMuistista(alku) {
+    var osuma = ehdotusMuisti.get(alku);
+    if (osuma) return osuma;
+    for (var n = alku.length - 1; n >= EHDOTUS_MIN; n--) {
+      var lyhyempi = ehdotusMuisti.get(alku.slice(0, n));
+      if (lyhyempi && lyhyempi.kaikki) {
+        return { nimet: lyhyempi.nimet.filter(function (nimi) { return nimi.toLowerCase().indexOf(alku) === 0; }), kaikki: true };
+      }
+    }
+    return null;
+  }
+
+  function suljeEhdotukset() {
+    clearTimeout(ehdotusAjastin);
+    if (ehdotusPyynto) { ehdotusPyynto.abort(); ehdotusPyynto = null; }
+    ehdotusLaatikko.hidden = true;
+    ehdotusLista.textContent = "";
+    aktiivinen = -1;
+    nimiKentta.setAttribute("aria-expanded", "false");
+    nimiKentta.removeAttribute("aria-activedescendant");
+    ehdotusTila.textContent = "";
+  }
+
+  function asetaAktiivinen(i) {
+    var rivit = ehdotusLista.children;
+    if (aktiivinen >= 0 && rivit[aktiivinen]) rivit[aktiivinen].setAttribute("aria-selected", "false");
+    aktiivinen = i;
+    if (i < 0) { nimiKentta.removeAttribute("aria-activedescendant"); return; }
+    rivit[i].setAttribute("aria-selected", "true");
+    nimiKentta.setAttribute("aria-activedescendant", rivit[i].id);
+    rivit[i].scrollIntoView({ block: "nearest" });
+  }
+
+  function valitseEhdotus(nimi) {
+    nimiKentta.value = nimi;
+    suljeEhdotukset();
+    nimiKentta.focus();
+    ehdotusTila.textContent = "Valittu " + nimi + ".";
+  }
+
+  // Puhelimessa näppäimistö peittää puolet ruudusta: nostetaan palkki ylös, jos lista ei mahdu näkyviin.
+  function varmistaNakyvyys() {
+    var vv = window.visualViewport;
+    var alareuna = vv ? vv.offsetTop + vv.height : window.innerHeight;
+    if (ehdotusLaatikko.getBoundingClientRect().bottom <= alareuna) return;
+    if (palkki.getBoundingClientRect().top <= 16) return;
+    var rauhallinen = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    palkki.scrollIntoView({ block: "start", behavior: rauhallinen ? "auto" : "smooth" });
+  }
+
+  function naytaEhdotukset(ehdotukset, alku) {
+    var nimet = ehdotukset.nimet;
+    // Ainoa ehdotus on jo kentässä: lista ei auttaisi.
+    if (!nimet.length || (nimet.length === 1 && nimet[0].toLowerCase() === alku)) {
+      suljeEhdotukset();
+      if (!nimet.length) ehdotusTila.textContent = "Ei ehdotuksia";
+      return;
+    }
+    ehdotusLista.textContent = "";
+    aktiivinen = -1;
+    nimiKentta.removeAttribute("aria-activedescendant");
+    nimet.forEach(function (nimi, i) {
+      var li = el("li");
+      li.id = "ehdotus-" + i;
+      li.setAttribute("role", "option");
+      li.setAttribute("aria-selected", "false");
+      // Kirjoitettu alku tavallisena, täydentyvä loppu lihavoituna.
+      if (nimi.toLowerCase().indexOf(alku) === 0) {
+        li.appendChild(document.createTextNode(nimi.slice(0, alku.length)));
+        li.appendChild(el("b", null, nimi.slice(alku.length)));
+      } else {
+        li.textContent = nimi;
+      }
+      li.addEventListener("click", function () { valitseEhdotus(nimi); });
+      ehdotusLista.appendChild(li);
+    });
+    ehdotusLisaa.hidden = ehdotukset.kaikki;
+    ehdotusLaatikko.hidden = false;
+    ehdotusLaatikko.scrollTop = 0;
+    nimiKentta.setAttribute("aria-expanded", "true");
+    ehdotusTila.textContent = (nimet.length === 1 ? "1 ehdotus" : nimet.length + " ehdotusta") +
+      (ehdotukset.kaikki ? "" : ", nimiä on enemmän");
+    varmistaNakyvyys();
+  }
+
+  function paivitaEhdotukset() {
+    clearTimeout(ehdotusAjastin);
+    if (ehdotusPyynto) { ehdotusPyynto.abort(); ehdotusPyynto = null; }
+    var alku = siistiAlku(nimiKentta.value);
+    if (alku.length < EHDOTUS_MIN) { suljeEhdotukset(); return; }
+    var tutut = ehdotuksetMuistista(alku);
+    if (tutut) { naytaEhdotukset(tutut, alku); return; }
+
+    var ctrl = new AbortController();
+    ehdotusPyynto = ctrl;
+    fetch("/api/ehdotukset?nimi=" + encodeURIComponent(alku), { signal: ctrl.signal })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (ctrl !== ehdotusPyynto) return;
+        ehdotusPyynto = null;
+        // Virhe tai liian monta pyyntöä: ei listaa, ei virheilmoitusta. Haku toimii ilmankin.
+        if (!data || !Array.isArray(data.ehdotukset)) { suljeEhdotukset(); return; }
+        // Tyhjä ja epätäydellinen vastaus tarkoittaa, ettei palvelin saanut ehdotuksia juuri nyt: ei muistiin.
+        var saatu = { nimet: data.ehdotukset, kaikki: !!data.kaikki };
+        if (saatu.kaikki || saatu.nimet.length) ehdotusMuisti.set(alku, saatu);
+        if (document.activeElement === nimiKentta) naytaEhdotukset(saatu, alku);
+      })
+      .catch(function () {
+        if (ctrl === ehdotusPyynto) suljeEhdotukset();
+      });
+  }
+
+  nimiKentta.addEventListener("input", function () {
+    clearTimeout(ehdotusAjastin);
+    var alku = siistiAlku(nimiKentta.value);
+    // Liian lyhyt tai jo tiedossa: päivitetään heti. Muuten odotetaan, että kirjoittaminen tauottuu.
+    if (alku.length < EHDOTUS_MIN || ehdotuksetMuistista(alku)) { paivitaEhdotukset(); return; }
+    ehdotusAjastin = setTimeout(paivitaEhdotukset, EHDOTUS_VIIVE);
+  });
+
+  nimiKentta.addEventListener("keydown", function (ev) {
+    if (ev.isComposing) return;
+    var maara = ehdotusLista.children.length;
+    var auki = !ehdotusLaatikko.hidden && maara > 0;
+    if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+      if (!auki) {
+        if (ev.key === "ArrowDown") { ev.preventDefault(); paivitaEhdotukset(); }
+        return;
+      }
+      ev.preventDefault();
+      // Kiertää: viimeisen jälkeen palataan kenttään (ei valintaa), siitä taas listan toiseen päähän.
+      var seuraava = aktiivinen + (ev.key === "ArrowDown" ? 1 : -1);
+      if (seuraava >= maara) seuraava = -1;
+      else if (seuraava < -1) seuraava = maara - 1;
+      asetaAktiivinen(seuraava);
+    } else if (ev.key === "Enter") {
+      if (auki && aktiivinen >= 0) {
+        ev.preventDefault(); // valinta, ei vielä hakua
+        valitseEhdotus(ehdotusLista.children[aktiivinen].textContent);
+      } else {
+        suljeEhdotukset(); // lomake lähtee tavalliseen tapaan
+      }
+    } else if (ev.key === "Escape" && auki) {
+      ev.preventDefault();
+      suljeEhdotukset();
+    }
+  });
+
+  nimiKentta.addEventListener("blur", suljeEhdotukset);
+  // Listan painaminen ei saa viedä kohdistusta kentästä, muuten lista sulkeutuisi ennen valintaa.
+  ehdotusLaatikko.addEventListener("mousedown", function (ev) { ev.preventDefault(); });
 
   // Apteekkiluettelo: kaupunkien ehdotuslista ja kaupungin apteekit valintaan.
   var luettelo = null;

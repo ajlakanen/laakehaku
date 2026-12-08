@@ -66,6 +66,10 @@ class _FakeSession:
         self.calls.append((url, params))
         return _FakeResp(self.data)
 
+    def post(self, url, data=None, headers=None, timeout=None):
+        self.calls.append((url, data, headers))
+        return _FakeResp(self.data)
+
 
 def test_geocode_returns_coordinates_and_name():
     s = _FakeSession([{"lat": "62.2416720", "lon": "25.7495806", "display_name": "Jyväskylä, Keski-Suomi, Suomi"}])
@@ -109,3 +113,19 @@ def test_unknown_place_exits_with_error(monkeypatch, capsys):
     monkeypatch.setattr(laakehaku, "geocode", boom)
     assert main(["x", "--paikka", "eiolemassa"]) == 1
     assert "eiolemassa" in capsys.readouterr().err
+
+
+def test_fetch_suggestions_posts_prefix_and_returns_names():
+    import json
+
+    s = _FakeSession({"d": ["BURANA", "BURANA-C"]})
+    assert laakehaku.fetch_suggestions(s, "bur", 9) == ["BURANA", "BURANA-C"]
+    url, data, headers = s.calls[0]
+    assert url.endswith("/Taydenna.asmx/Laakelista")
+    assert json.loads(data) == {"prefixText": "bur", "count": 9}
+    assert headers["Content-Type"].startswith("application/json")
+
+
+def test_fetch_suggestions_handles_missing_list():
+    assert laakehaku.fetch_suggestions(_FakeSession({"d": None}), "zz") == []
+    assert laakehaku.fetch_suggestions(_FakeSession({}), "zz") == []

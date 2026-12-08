@@ -23,6 +23,9 @@ sen tilanne näytetään jokaiselle pakkaukselle (Kyllä / Ei / Ei tietoa).
 
 Paikallinen ajo ilman Dockeria: `pip install -r requirements.txt && python web.py`
 (http://127.0.0.1:8000). Tuotantokuva: `Dockerfile` (gunicorn), testit `docker build --target test .`.
+Esimerkki Docker Compose -pystytyksestä on hakemistossa `deploy/`; käytön rajat (hakuja per IP,
+maarajaus, bottien esto) asetetaan ympäristömuuttujilla, jotka on lueteltu tiedostossa
+`deploy/.env.example`.
 
 ## Komentorivi
 
